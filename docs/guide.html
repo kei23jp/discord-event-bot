@@ -1,614 +1,147 @@
 <!doctype html>
-<html lang="ja">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="主催者向けのDiscordイベント受付Bot導入ガイド。初期設定、参加申請と審査、同じサーバーで複数のイベントを運営する方法を画面例で紹介します。">
-<title>主催者向け導入・運用ガイド ｜ Discord イベント受付Bot</title>
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>イベント受付Bot ｜ 運営マニュアル</title>
+<meta name="description" content="Discordのイベント受付Botを使う運営者のための、画面写真付きガイド。Botの導入から運営招待、参加承認、終了後の整理まで。">
+<link rel="icon" href="icon.png">
 <style>
-:root{--ink:#182443;--sub:#50607a;--blue:#444bcf;--violet:#555ce3;--line:#dfe4ee;--paper:#f7f8fc;--tint:#eceeff;--teal:#116652;--mint:#def6ec;--gold:#ffda73;--w:1104px}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:88px}
-body{margin:0;color:var(--ink);background:white;font:15px/1.82 "Yu Gothic UI","Hiragino Sans","Meiryo",sans-serif;overflow-wrap:anywhere}
-h1,h2,h3,p,ul,ol,figure{margin:0}
-h1,h2,h3,button,summary,b,strong{font-weight:700}
-h1,h2,h3{line-height:1.4;letter-spacing:.01em}
-button,a,summary,input{touch-action:manipulation}
-button,summary,label,input{cursor:pointer}
-button{font:inherit;font-weight:700;background:none;border:0;padding:0;color:inherit}
-a{color:var(--blue);text-decoration:none}
-a:hover{text-decoration:underline}
-button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #eb8500;outline-offset:4px}
-button:disabled{cursor:default}
-.wrap{width:min(var(--w),calc(100% - 88px));margin:auto}
-svg{display:block;flex:none}
-.ico{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.flex,.brand,nav,.print,.section-head,.eyebrow,.role,.dock,.bot,.display,.channel,.next,.row,.num,.caseinfo,.act,.navEnd{display:flex;align-items:center}
-header{background:#fffffff5;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:8}
-header .wrap{height:69px;justify-content:space-between}
-.brand{color:var(--ink);gap:11px;font-size:17px;font-weight:800}
-.brand:hover{text-decoration:none}
-.mark{width:36px;height:36px;background:var(--violet);display:grid;place-items:center;border-radius:11px;color:white;transform:rotate(-5deg)}
-.mark svg{width:25px;height:25px}
-nav{gap:29px;margin-left:auto}
-nav a,.print{color:#44516b;font-size:14px;font-weight:700}
-nav a:hover{color:var(--blue)}
-.print{gap:8px;border:1px solid #cdd3e2;border-radius:9px;padding:7px 14px;margin-left:32px}
-.print:hover,.outline:hover{background:var(--tint);color:var(--blue)}
-.hero{background:linear-gradient(105deg,#f6f7ff,#edf0ff);border-bottom:1px solid #e4e7fa;overflow:hidden}
-.hero .wrap{display:grid;grid-template-columns:1.64fr 1fr;align-items:center;min-height:294px;gap:16px}
-.heroCopy{padding:39px 0}
-.eyebrow,.kicker{color:var(--blue);letter-spacing:.14em;font:700 12px/1.5 "Segoe UI",Arial,sans-serif}
-.eyebrow{gap:10px}
-.eyebrow:before{content:"";width:24px;height:3px;background:var(--violet);border-radius:5px}
-h1{font-size:clamp(31px,3.7vw,49px);letter-spacing:-.032em;margin:9px 0 14px;font-weight:800;line-height:1.35}
-.hero p{font-size:16px;line-height:1.95;color:#455372}
-.hero strong,.ch{color:var(--blue)}
-.art{width:100%;max-width:435px;justify-self:end}
-main section{padding:50px 0 56px}
-h2{font-size:28px;letter-spacing:-.025em}
-.kicker{margin-bottom:4px;font-size:11px}
-.section-head{gap:15px;justify-content:space-between;margin-bottom:23px;align-items:flex-end}
-.aside,figcaption,.hint,footer{font-size:13px;color:var(--sub)}
-.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:24px;border:1px solid var(--line);background:var(--paper);border-radius:16px;padding:6px;gap:5px}
-.steps button{display:flex;align-items:center;justify-content:center;gap:10px;border-radius:11px;padding:13px 4px;min-height:53px;font-size:16px;color:#54617b;transition:background-color .14s ease}
-.num{background:#e3e6f0;color:#4a5875;font:700 13px/1 Arial;justify-content:center;width:27px;height:27px;border-radius:50%;flex:none}
-.steps button:hover{background:#e7eaff}
-.steps [aria-selected=true]{background:var(--blue);color:white;box-shadow:0 3px 7px #282d8c23}
-.steps [aria-selected=true] .num{background:white;color:var(--blue)}
-.panel{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:5.4%;padding:6px 0 3px}
-.panel[hidden]{display:none}
-.role{gap:10px;font-weight:700;font-size:13px;color:#435375}
-.badge{display:inline-block;background:var(--tint);color:#4147bc;border-radius:6px;padding:2px 10px;white-space:nowrap}
-.user{color:var(--teal);background:var(--mint)}
-.panel h3{font-size:24px;letter-spacing:-.02em;margin:13px 0 16px}
-.instructions{list-style:none;counter-reset:sub;padding:0}
-.instructions li{display:grid;grid-template-columns:24px 1fr;gap:11px;align-items:start;margin-bottom:13px}
-.instructions li:before{counter-increment:sub;content:counter(sub);font:700 13px/24px "Segoe UI",Arial;color:var(--blue);background:var(--tint);border-radius:50%;text-align:center;margin-top:2px}
-.note{font-size:14px;border-left:3px solid #f2b43a;padding:9px 14px;background:#fffaeb;border-radius:0 7px 7px 0;color:#614b1f;margin-top:17px}
-.note strong{color:#66460c}
-.screen{background:#292b33;color:#e9eaf1;border-radius:16px;box-shadow:0 4px 12px #1824430c;line-height:1.64;overflow:hidden;font-size:14px}
-.dock{padding:13px 20px;border-bottom:1px solid #42444f;justify-content:space-between;color:white;font-size:15px;font-weight:700;gap:10px}
-.channel{gap:7px}
-.channel .ico{color:#aeb4c4}
-.dock small{font-size:11px;border:1px solid #565965;color:#d1d5e4;padding:1px 8px;border-radius:5px;letter-spacing:.06em;white-space:nowrap}
-.mock{padding:17px 21px 19px}
-.bot{gap:9px;font-weight:700;color:#fff;margin-bottom:11px;line-height:1.4}
-.bot .app{font-size:10px;background:#5865dd;font-weight:700;border-radius:4px;padding:1px 5px}
-.bot .ava{border-radius:50%;background:#747cf3;display:grid;place-items:center;width:30px;height:30px;color:white}
-.bot .ava .ico{width:20px;height:20px}
-.embed{background:#202229;padding:13px 17px;border-radius:5px;border-left:4px solid #8490ff;display:grid;gap:7px}
-.embed strong{color:#fff;font-size:16px}
-.embed small,.label{font-size:12px;color:#c2c7d6;display:block}
-.embed .field{background:#32343f;padding:5px 9px;border-radius:5px;margin-top:2px;color:#fff;font-size:14px}
-.embed p{color:#e5e6ee}
-.display{gap:7px;flex-wrap:wrap;margin-top:12px}
-.key{font-size:13px;font-weight:700;line-height:1.5;border-radius:6px;color:white;background:#4f5360;display:inline-block;padding:6px 12px}
-.key.go{background:#515cda}.key.ok{background:#137353}.key.no{background:#aa394a}
-button.key{border:1px solid #ffffff1a}
-button.key:hover{filter:brightness(1.22)}
-button.key[aria-pressed=true]{outline:2px solid white;outline-offset:2px}
-figcaption{margin-top:9px;line-height:1.65}
-.example{display:grid;grid-template-columns:1fr auto;column-gap:8px}
-.example>div{border-bottom:1px solid #424551;padding:7px 0}
-.example>div:nth-child(even){color:white;font-weight:700}
-.example>div:nth-last-child(-n+2){border:0}
-.result{margin-top:12px;padding:12px 15px;border-radius:8px;font-size:14px;background:#f1f3ff;color:#313b86}
-.navEnd{justify-content:space-between;margin-top:25px;border-top:1px solid var(--line);padding-top:19px}
-.next,.outline{font-size:14px;color:var(--blue);gap:9px;border:1px solid #c9ceef;padding:8px 14px;border-radius:9px}
-.next:hover{background:#eff1ff}
-.next:disabled{color:#838ca4;border-color:transparent}
-.count{font:600 13px "Segoe UI",sans-serif;color:var(--sub);letter-spacing:.13em}
-.alt{background:var(--paper);border-block:1px solid #e7ebf2}
-.tablebox{border:1px solid var(--line);border-radius:14px;background:white;overflow:hidden}
-table{width:100%;border-collapse:collapse;line-height:1.55;font-size:14px}
-td,th{text-align:center;padding:15px 10px;border-bottom:1px solid #e6e9f1}
-th[scope=row],thead th:first-child{text-align:left;padding-left:24px;width:30%}
-thead th{background:#eef0f7;color:#434e6a;font-size:13px}
-td{width:23%}
-tr:last-child td,tr:last-child th[scope=row]{border:0}
-td.yes{color:var(--teal);font-weight:700}
-td.off{color:#738099}
-th small{color:var(--sub);display:block;font-weight:400;font-size:12px;margin-top:3px}
-.hint{margin-top:13px;line-height:1.8}
-.tools{display:grid;grid-template-columns:1fr 1fr;gap:23px}
-.tool{border-radius:15px;padding:24px 26px;border:1px solid var(--line)}
-.tool h3{font-size:18px;display:flex;align-items:center;gap:10px;margin-bottom:14px}
-.tool h3 svg{color:var(--blue);width:22px;height:22px}
-.tool p,.tool label{font-size:14px}
-.tool label{display:flex;gap:11px;align-items:flex-start;padding:7px 0;line-height:1.65}
-input[type=checkbox]{width:17px;height:17px;accent-color:var(--blue);flex:none;margin:3px 0 0}
-input:checked+span{color:var(--teal)}
-.sample{white-space:pre-wrap;line-height:1.85;padding:14px 16px;background:var(--paper);border-radius:9px;user-select:text}
-.act{justify-content:space-between;gap:9px;margin-top:15px;flex-wrap:wrap}
-.act small{font-size:12px;color:var(--sub)}
-.act button{font-size:13px;color:var(--blue);display:flex;gap:6px;align-items:center}
-.act .ico{width:16px;height:16px}
-details{border-bottom:1px solid var(--line)}
-details:first-of-type{border-top:1px solid var(--line)}
-summary{list-style:none;position:relative;padding:19px 45px 19px 1px;line-height:1.65;font-size:16px;display:flex;gap:15px;align-items:baseline}
-summary::-webkit-details-marker{display:none}
-summary:before{content:"Q";color:var(--blue);font:bold 17px "Segoe UI",sans-serif}
-summary:after{position:absolute;content:"＋";right:10px;top:17px;font:500 22px/1.3 Arial;color:var(--blue)}
-details[open] summary:after{content:"−"}
-details p{padding:0 36px 21px 32px;font-size:15px;max-width:930px;color:#42516b}
-footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:80px;padding:18px 0}
-footer a{white-space:nowrap}
-[hidden]{display:none!important}
-@media(max-width:940px){
-.wrap{width:calc(100% - 52px)}nav{gap:17px}.print{margin-left:18px}.hero .wrap{grid-template-columns:1.8fr 1fr;min-height:251px}.hero p{font-size:15px}.hero p br{display:none}.heroCopy{padding:34px 0}.panel{gap:3.5%}.panel h3{font-size:21px}.steps button{gap:6px;font-size:14px}.tools{gap:14px}.tool{padding:19px}.mock{padding:16px}.key{padding:6px 9px}nav a,.print{font-size:13px}
-}
-@media(max-width:760px){
-html{scroll-padding-top:108px}header .wrap{height:auto;min-height:57px;flex-wrap:wrap;padding-top:10px}.brand{font-size:16px}.mark{width:30px;height:30px}.mark svg{width:21px;height:21px}.print{margin-left:auto;padding:4px 10px;font-size:12px}.print .ico{width:16px;height:16px}
-nav{order:3;width:100%;justify-content:space-between;gap:3px;margin:9px 0 7px}nav a{font-size:13px}.wrap{width:calc(100% - 38px)}.hero .wrap{grid-template-columns:1fr;position:relative;min-height:0;gap:0}.heroCopy{padding:32px 0}.art{position:absolute;width:29%;right:-2%;top:16px}.eyebrow{font-size:10px}.hero p{font-size:14px;line-height:1.85;max-width:95%}h1{font-size:clamp(27px,5.6vw,35px);margin:10px 0 17px;max-width:73%}h1 span{display:inline-block}.panel,.tools{grid-template-columns:1fr;gap:22px}.section-head{display:block;margin-bottom:16px}.section-head .aside{margin-top:6px}.kicker{font-size:10px}h2{font-size:23px}
-main section{padding:32px 0 36px}.steps{margin-bottom:16px;gap:2px;padding:4px;border-radius:11px}.steps button{border-radius:8px;padding:9px 0;gap:6px;flex-direction:column;font-size:13px;line-height:1.5}.num{width:23px;height:23px;font-size:12px}.instructions li{margin-bottom:11px;gap:8px}.panel h3{margin:10px 0 14px}.panel{padding-top:5px}.navEnd{margin-top:19px;padding-top:15px}.next{font-size:13px;padding:7px 9px;gap:5px}.next .ico{width:16px;height:16px}.dock{padding:12px 15px}.mock{padding:15px}.embed{padding:11px 13px}.screen{font-size:13px;border-radius:12px}.key{font-size:12px}.hint{font-size:13px}.tablebox{border-radius:10px}table{font-size:13px}td,th{padding:13px 4px}th[scope=row],thead th:first-child{padding-left:10px;width:31%}thead th,th small{font-size:11px}th[scope=row]{font-size:12px}.tool{padding:18px}.tools{gap:14px}summary{font-size:15px;padding:16px 28px 16px 0;gap:10px}summary:after{right:1px;top:14px}details p{padding:0 0 15px 24px;font-size:14px}footer{font-size:12px}
-}
-@media(max-width:480px){.art{width:37%;right:-4%;top:21px}h1{font-size:clamp(24px,6.9vw,31px);max-width:68%;letter-spacing:-.045em}h1 span{display:block}.eyebrow{font-size:9px;letter-spacing:.1em}.heroCopy{padding:24px 0}.hero p{max-width:none}nav a{font-size:12px}.steps button{font-size:12px}.count{font-size:11px}.brand{font-size:15px}.next{padding:7px 6px}.num{font-size:11px}}
-@media(max-width:360px){.wrap{width:calc(100% - 28px)}.steps button{font-size:11px}.print{padding:4px 6px}.next{font-size:12px}.count{letter-spacing:.03em}.mock{padding:12px}.tool{padding:14px}.key{padding:5px 7px}nav a{font-size:11px}td{font-size:11px}}
-@media(max-width:419px){.steps{grid-template-columns:1.23fr .68fr .94fr 1.08fr 1.08fr}.steps button{letter-spacing:-.035em}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
-@page{size:A4;margin:15mm}
-@media print{
-*{print-color-adjust:exact;-webkit-print-color-adjust:exact}body{font-size:10pt;line-height:1.55}.wrap{width:100%}header{position:static}header .wrap{min-height:0;height:auto;padding:0 0 3mm}.brand{font-size:13pt}.hero .wrap{display:block;min-height:0}.heroCopy{padding:5mm 0}.hero{background:white}.hero p{font-size:10pt}.art,nav,.print,.steps,.navEnd,.act,.aside,footer a,.result{display:none!important}h1{font-size:20pt;max-width:100%;margin:2mm 0}h1 span{display:inline}h2{font-size:16pt}main section{padding:5mm 0}.section-head{margin-bottom:3mm}.panel,.panel[hidden]{display:grid!important;grid-template-columns:1.15fr 1fr;gap:6mm;padding:5mm 0;break-inside:avoid;border-bottom:1px solid var(--line)}.panel h3{font-size:13pt;margin:2mm 0}.instructions li{font-size:9pt;margin-bottom:2mm;grid-template-columns:16px 1fr;gap:5px}.instructions li:before{font-size:8pt;line-height:16px;margin:0}.note{font-size:9pt;margin-top:2mm;padding:2mm}.screen,.key,.embed .field,.dock,.embed strong,.embed p{font-size:9pt}.dock,.mock,.embed{padding:2mm 3mm}.bot{margin-bottom:2mm}.display{margin-top:2mm}.key{padding:1mm 2mm}figcaption,.hint,.role,.label,.embed small{font-size:8pt}.tablebox,.tool,details,.section-head{break-inside:avoid}.section-head{break-after:avoid}.tools{display:grid;grid-template-columns:1fr 1fr;gap:4mm}.tool{padding:4mm}.tool p,.tool label,details p,summary,table,thead th{font-size:9pt}.tool label{padding:1mm 0}.tool h3{font-size:12pt}td,th{padding:2.5mm}details p{padding:0 0 3mm 8mm}summary{padding:3mm 0}summary:after{display:none}.alt{background:white}#access,#faq{break-before:page}footer .wrap{min-height:0;font-size:8pt}
-}
-/* 主催者向けの初期設定と複数開催の例 */
-@media screen and (min-width:761px){h1{font-size:clamp(28px,3.56vw,45px)}}
-@media screen and (min-width:481px) and (max-width:760px){h1 span{display:block}}
-code{font:600 .93em Consolas,monospace;color:#383da7;background:#ecefff;padding:1px 5px;border-radius:4px}
-#setup,#multiple{border-bottom:1px solid var(--line)}
-.setupGrid{display:grid;grid-template-columns:1.32fr 1fr;gap:5%;align-items:start}
-.lead,.multiLead{color:#455372;line-height:1.9;margin-bottom:22px}
-.multiLead b{color:var(--ink)}
-.installList b{display:block;font-size:16px;line-height:1.6;margin-bottom:4px}
-.installList li{margin-bottom:19px}
-.installList li:before{margin-top:1px}
-.afterSetup{font-size:12px;color:#c5cbdb;letter-spacing:.04em;margin:17px 0 7px;padding-top:14px;border-top:1px solid #454754}
-.channelList>div{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:6px 10px;border-radius:6px}
-.channelList span{color:#ccd1e1;font-size:12px}
-.channelList>div:first-child{background:#384347;color:#9cf1d4}
-.channelList>div:first-child span{color:#9cf1d4}
-.helpFold{margin-top:20px}
-.helpFold summary:before{content:"i";font:700 14px Georgia,serif;color:var(--blue);text-align:center;padding:1px 0;width:20px;flex:none;border-radius:50%;background:var(--tint)}
-.helpFold ul{margin:0 20px 14px 32px;padding-left:22px;color:#42516b}
-.helpFold p{padding-bottom:13px;max-width:none}
-.helpFold .sources{font-size:13px}
-.sources a{text-decoration:underline;text-underline-offset:3px}
-.shared,.gate,.eventExample h3,.caseReport>div,.choices{display:flex;align-items:center;gap:12px}
-.shared{justify-content:center;background:var(--ink);color:white;border-radius:12px;padding:15px 20px}
-.shared b{font-size:18px;white-space:nowrap}
-.shared span{color:#dce1f6;font-size:14px;border-left:1px solid #647290;padding-left:16px;margin-left:6px}
-.shared svg{color:#b4baff}
-.branches{display:grid;grid-template-columns:1fr 1fr;gap:24px}
-.eventExample{position:relative;border:1px solid #d9dcff;border-radius:13px;background:#f5f6ff;padding:20px 24px;margin-top:24px}
-.eventExample:before{content:"";position:absolute;top:-25px;left:50%;height:24px;border-left:2px solid #b8bed8}
-.eventExample h3{font-size:19px}
-.letter{font:bold 16px/29px Arial,sans-serif;text-align:center;min-width:29px;border-radius:8px;background:var(--blue);color:white}
-.eventExample p{font-size:14px;margin:12px 0;color:#47516a}
-.gate{font-size:14px;color:#4148b4;border-top:1px solid #d9dcff;padding-top:12px;gap:7px;flex-wrap:wrap}
-.eventExample+.eventExample{background:#f0fbf7;border-color:#c3ebdd}
-.eventExample+.eventExample .letter{background:var(--teal)}
-.eventExample+.eventExample .gate{color:var(--teal);border-color:#c3ebdd}
-.scenario{padding:24px;margin:24px 0 26px;border-radius:15px;border:1px solid var(--line);break-inside:avoid}
-.scenario h3{font-size:19px}
-.scenarioIntro p{font-size:14px;color:var(--sub);margin:6px 0 16px}
-.choices{flex-wrap:wrap;gap:8px}
-.choices button{border-radius:8px;padding:6px 15px;border:1px solid #ced3ea;font-size:14px;color:var(--blue)}
-.choices button:hover{background:var(--tint)}
-.choices [aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:white}
-.caseReport{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center;background:var(--paper);padding:15px 18px;margin-top:16px;border-radius:10px;font-size:14px}
-.caseReport b{white-space:nowrap;background:#e2e6ef;color:#47526b;border-radius:7px;padding:4px 12px}
-.caseReport .allowed{background:#d4f4e9;color:var(--teal)}
-.multiTips{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
-.multiTips h3{font-size:16px;margin-bottom:8px;color:var(--blue)}
-.multiTips p{font-size:14px}
-.multiTips+.note{margin-top:24px}
-@media screen{.interactive .caseTable{display:none}}
-@media screen and (min-width:761px) and (max-width:1050px){nav{gap:14px}nav a{font-size:13px}.print{margin-left:16px}.setupGrid{grid-template-columns:1.16fr 1fr;gap:4%}.caseReport{grid-template-columns:1fr;gap:12px}.multiTips{gap:18px}}
-@media screen and (min-width:761px) and (max-width:900px){.brand{font-size:15px;gap:7px}nav{gap:10px}nav a{font-size:12px}.print{margin-left:12px;padding:6px 8px;font-size:12px}.mark{width:31px;height:31px}.branches{gap:14px}.eventExample{padding:17px}.gate{font-size:13px}}
-@media screen and (max-width:760px){
-nav{gap:5px}nav a{font-size:13px}
-.setupGrid,.multiTips,.caseReport{grid-template-columns:1fr;gap:14px}
-.lead,.multiLead{margin-bottom:18px}.installList li{margin-bottom:15px}.installList li:last-child{margin-bottom:5px}.helpFold ul{margin:0 4px 12px 12px}.helpFold p{padding-left:12px}
-.shared{display:grid;grid-template-columns:auto 1fr;gap:5px 7px}.shared span{grid-column:1/-1;padding:0;border:0;margin:0}
-.branches{gap:12px}.eventExample{padding:16px}.eventExample h3{font-size:16px;gap:8px}.eventExample p,.gate{font-size:13px}.scenario{padding:18px;margin-top:18px}.choices{display:grid;grid-template-columns:1fr 1fr}.choices button{padding:8px 4px;font-size:13px}.caseReport{padding:12px;gap:10px}.caseReport>div{gap:6px}.caseReport b{font-size:13px}.multiTips{gap:20px}
-}
-@media screen and (max-width:580px){
-html{scroll-padding-top:126px}nav{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 4px;text-align:center;margin:6px 0 5px}nav a{font-size:12px;line-height:2.25}
-.branches{grid-template-columns:1fr;gap:0}.eventExample{margin-top:12px}.eventExample:before{display:none}.eventExample p{margin:9px 0}.gate{padding-top:9px;gap:4px}
-.scenario h3{font-size:17px}.scenario{padding:14px}.choices button{font-size:12px}.caseReport b{padding:3px 8px}.heroCopy{padding:25px 0}
-}
-@media print{
-#setup,#multiple{border:0}#flow,#multiple{break-before:page}.setupGrid{grid-template-columns:1.25fr 1fr;gap:5mm}.lead,.multiLead,.installList li,.multiTips p,.scenarioIntro p,.helpFold p,.helpFold ul{font-size:9pt;line-height:1.52;margin-bottom:2mm}.helpFold ul{padding-left:3mm}.helpFold{margin-top:3mm}.helpFold p{padding-bottom:1mm}.installList b,.eventExample h3,.multiTips h3,.scenario h3{font-size:10pt}
-.channelList>div,.afterSetup{font-size:8pt;padding:1mm}.afterSetup{margin:2mm 0}.channelList span{font-size:8pt}.scenario .choices,.caseReport,.scenarioIntro p,#expand{display:none!important}.scenario{padding:3mm;margin:4mm 0}.caseTable{margin-top:3mm}.shared{padding:2mm}.shared b,.shared span,.gate,.eventExample p{font-size:9pt}.eventExample{padding:3mm}.multiTips{gap:4mm}.multiTips+.note{margin-top:3mm}.helpFold .sources{font-size:8pt}.helpFold summary{font-size:9pt;padding:2mm 0}
-}
-header{background:white}
-@media screen and (max-width:760px){#setup .aside a{display:block}}
-@page{size:A4;margin:12mm}
-@media print{
-header,.hero .eyebrow,.hero p{display:none}
-.heroCopy{padding:0 0 2mm}
-.hero h1:before{content:"Discord イベント受付Bot　";font-size:13pt;color:var(--blue)}
-.hero h1{font-size:16pt}
-#setup{padding:3mm 0 0}
-#setup .helpFold{margin-top:2mm}
-#setup .helpFold p,#setup .helpFold ul{margin-bottom:1mm}
-#setup .helpFold summary{padding:1.3mm 0}
-#flow .panel{padding:3mm 0}
-#p2{break-before:page}
-#flow .panel:nth-of-type(n+3){padding:2.1mm 0}
-#flow .mock{padding:2mm 3mm}
-#flow .screen{line-height:1.4}
-#flow .embed{gap:1mm}
-#flow .bot{margin-bottom:1.5mm}
-#flow .example>div{padding:1mm 0}
-#flow .panel h3{margin:1mm 0 2mm}
-#flow figcaption{margin-top:1mm}
-#p3 figcaption{display:none}
-#access{padding-bottom:1mm}
-#access td,#access th{padding-block:1.8mm}
-#tools{padding:3mm 0 0}
-#tools .tool{padding:3mm}
-#tools .tool h3{margin-bottom:2mm}
-#tools .sample{line-height:1.56;padding:2mm}
-}
-</style>
-</head>
-<body id="top">
-<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<symbol id="ticket" viewBox="0 0 24 24"><path d="M3 5h18v4a3 3 0 0 0 0 6v4H3v-4a3 3 0 0 0 0-6zM15 5v2m0 4v2m0 4v2M7 12l1.5 1.5L12 10"/></symbol>
-<symbol id="hash" viewBox="0 0 24 24"><path d="M5 9h16M3 15h16M10 3 6 21M18 3l-4 18"/></symbol>
-<symbol id="print" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1"/></symbol>
-<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
-<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></symbol>
-<symbol id="check" viewBox="0 0 24 24"><path d="m6 12 4 4L21 5M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h10"/></symbol>
-</defs></svg>
-<header><div class="wrap flex">
-<a class="brand" href="#top"><span class="mark"><svg class="ico" aria-hidden="true"><use href="#ticket"/></svg></span>イベント受付Bot</a>
-<nav aria-label="目次"><a href="#setup">導入・初期設定</a><a href="#flow">運用の流れ</a><a href="#multiple">複数開催</a><a href="#access">閲覧権限</a><a href="#tools">募集の準備</a><a href="#faq">よくある質問</a></nav>
-<button class="print" id="printBtn" type="button"><svg class="ico" aria-hidden="true"><use href="#print"/></svg>印刷・PDF保存</button>
-</div></header>
-<main>
-<div class="hero"><div class="wrap">
-<div class="heroCopy"><div class="eyebrow">DISCORD &nbsp;/&nbsp; EVENT GUIDE</div>
-<h1><span>主催者のための</span><span>導入・運用ガイド</span></h1>
-<p>参加者は <strong>#ようこそ</strong> で申請し、運営は <strong>#申請管理</strong> で名簿と照合します。<br>複数のイベントを募集しても、専用チャンネルは承認された回だけ開きます。</p>
-</div>
-<svg class="art" viewBox="0 0 416 276" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-<defs>
-<pattern id="dots" width="15" height="15" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.45" fill="#b3baf9"/></pattern>
-<linearGradient id="purple" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="#747bff"/><stop offset="1" stop-color="#424bcc"/></linearGradient>
-<linearGradient id="peach" x1=".2" y1="0" x2=".95" y2=".95"><stop stop-color="#ffe89c"/><stop offset="1" stop-color="#ffbe55"/></linearGradient>
-</defs>
-<ellipse cx="214" cy="142" rx="167" ry="110" fill="url(#dots)" opacity=".65"/>
-<path d="M23 169C-10 107 71 93 103 186S360 258 393 96" stroke="#9da9ef" stroke-width="2.3" stroke-dasharray="4 7" stroke-linecap="round"/>
-<g transform="translate(107 33) rotate(10 120 71)">
-<rect width="244" height="141" x="1" y="6" rx="15" fill="#bec3fb"/>
-<rect width="244" height="141" rx="15" fill="white" stroke="#c5caf3" stroke-width="2"/>
-<circle cx="29" cy="29" r="14" fill="#c3c8ff"/>
-<path d="M54 24h66m-66 13h96" stroke="#d0d4ee" stroke-width="7" stroke-linecap="round"/>
-<rect x="184" y="18" width="40" height="17" rx="8.5" fill="#a2efda"/>
-</g>
-<g transform="translate(52 81) rotate(-10 144 73)">
-<path d="M15 0h253q15 0 15 15v41a16 16 0 0 0 0 32v41q0 15-15 15H15q-15 0-15-15V88a16 16 0 0 0 0-32V15Q0 0 15 0Z" fill="#343ba5" transform="translate(0 7)"/>
-<path d="M15 0h253q15 0 15 15v41a16 16 0 0 0 0 32v41q0 15-15 15H15q-15 0-15-15V88a16 16 0 0 0 0-32V15Q0 0 15 0Z" fill="url(#purple)"/>
-<path d="M207 0h61q15 0 15 15v41a16 16 0 0 0 0 32v41q0 15-15 15h-61Z" fill="url(#peach)"/>
-<path d="M207 2v140" stroke="#353b99" stroke-width="2" stroke-dasharray="5 6"/>
-<g stroke="white" stroke-width="8" stroke-linecap="round"><path d="M44 52h55M37 78h55M64 36 50 95M89 36 75 95"/></g>
-<path d="M124 48h55m-55 18h42" stroke="white" stroke-width="8" stroke-linecap="round"/><path d="M124 85h44M39 116h142" stroke="#afb6ff" stroke-width="6" stroke-linecap="round"/>
-<path d="M227 23h30m-30 6h30m-30 4h30m-30 9h30m-30 11h30m-30 4h30m-30 9h30m-30 7h30m-30 6h30m-30 12h30m-30 5h30m-30 5h30m-30 10h30m-30 8h30" stroke="#393969" stroke-width="2.8"/>
-<path d="M227 38h30m-30 10h30m-30 14h30m-30 23h30m-30 22h30" stroke="#393969" stroke-width="4.5"/>
-</g>
-<g transform="translate(325 191) rotate(8)"><circle r="46" cy="5" fill="#207b72"/><circle r="46" fill="#8bf1cb" stroke="white" stroke-width="4"/><circle r="35" stroke="#308f7c" stroke-width="1.8" stroke-dasharray="3 4"/><path d="m-19 0 13 13L19-14" stroke="#155a55" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g>
-<path d="M61 33q1 16 16 17-15 1-16 17-1-16-16-17 15-1 16-17" fill="#ffba3e"/><path d="M380 123q0 12 12 13-12 1-12 13-2-12-13-13 11-1 13-13" fill="#686eea"/>
-<g stroke-linecap="round" stroke-width="5"><path d="m361 56 9-14m1 24 15-5" stroke="#434ccc"/><path d="m53 222-11 12m25-3-2 13" stroke="#43bd9f"/></g>
-<circle cx="24" cy="88" r="4" fill="#676edc"/><circle cx="254" cy="235" r="5" fill="#ffb942"/>
-</svg>
-</div></div>
-<section id="setup" class="wrap">
-<div class="section-head"><div><div class="kicker">01 &nbsp; / &nbsp; GETTING STARTED</div><h2>Botの導入と初期設定</h2></div><div class="aside">サーバーごとに初回だけ行います。　<a href="#flow">設定済みならイベント作成へ ↓</a></div></div>
-<div class="setupGrid">
-<div>
-<p class="lead">ここでは、提供者がBotを稼働させ、主催者が自分のDiscordサーバーに追加する場合を説明します。主催者側のプログラムの実行やトークンの受け渡しは不要です。</p>
-<ol class="instructions installList">
-<li><div><b>導入リンクを受け取る</b>Bot提供者に対象サーバーでの利用可否を確認し、導入リンクを受け取ります。初期設定にはそのサーバーの「管理者」権限が必要です。</div></li>
-<li><div><b>Discordで対象サーバーに追加する</b>届いたリンクを開き、Bot名を確認します。「サーバーに追加」を選び、対象のサーバー名と要求された権限を確認して「認証」を押します。</div></li>
-<li><div><b>サーバー内で <code>/setup</code> を実行する</b>テキストチャンネルの入力欄に <code>/setup</code> と入力し、このBotのコマンドを選んで送信します。作成内容を確認し、「公開受付を作成」を押します。</div></li>
-<li><div><b>管理画面から受付を確認する</b>完了メッセージの <span class="ch">#イベント管理</span> を開き、「イベントを追加」があることを確認します。管理投稿のリンクから <span class="ch">#ようこそ</span> に移動し、案内が表示されたら初期設定は完了です。</div></li>
-</ol>
-</div>
-<div>
-<figure><div class="screen">
-<div class="dock"><span class="channel"><svg aria-hidden="true" class="ico"><use href="#hash"/></svg>サーバーの初期設定</span><small>画面例</small></div>
-<div class="mock">
-<div class="bot"><span class="ava"><svg class="ico" aria-hidden="true"><use href="#ticket"/></svg></span>イベント受付Bot <span class="app">アプリ</span></div>
-<div class="embed"><p>全員が閲覧・申請できる #ようこそ と、運営限定のイベント管理・申請管理・操作履歴を作成します。</p><small>既存チャンネルの権限は変わりません。</small></div>
-<div class="display"><span class="key ok">公開受付を作成</span></div>
-<div class="afterSetup">作成後のチャンネル　／　イベント運営</div>
-<div class="channelList">
-<div><b># ようこそ</b><span>全員が閲覧</span></div>
-<div><b># イベント管理</b><span>運営限定</span></div>
-<div><b># 申請管理</b><span>運営限定</span></div>
-<div><b># 操作履歴</b><span>運営限定</span></div>
-</div>
-</div></div>
-<figcaption>既存の同名チャンネルはそのまま残ります。参加者への招待は管理投稿が指す「#ようこそ」から作ります。</figcaption></figure>
-<p class="note"><strong>2種類のリンクを区別しましょう。</strong><br>Botの導入リンクはサーバー管理者用です。ツイプラには、初期設定後に作る参加者用の招待リンクを掲載します。</p>
-</div></div>
-<div class="helpFold">
-<details><summary>Botの権限と、募集前に確認すること</summary>
-<p>「サーバー設定」→「ロール」でBotの権限を確認します。Bot自体に「管理者」を付ける必要はありません。</p>
-<ul><li><b>管理</b>　チャンネルの管理、ロールの管理。Botの最上位ロールを、イベントごとの参加者ロールより上に置きます。</li>
-<li><b>表示と投稿</b>　チャンネルの閲覧、メッセージの送信、メッセージ履歴の閲覧、埋め込みリンク、リアクションの追加。</li>
-<li><b>スレッド</b>　公開・非公開スレッドの作成、スレッド内でのメッセージ送信。一般メンバーの投稿を制限する設定に使います。</li>
-<li><b>個別招待を使う場合</b>　「#ようこそ」でBotと操作する運営者の両方に「招待を作成」が必要です。</li></ul>
-<p>最初のイベントを作成したら、一般メンバーの権限で公開案内が読めること、承認前に管理用・参加者用のチャンネルが見えないことを確認します。<a href="#access">閲覧権限の一覧を見る</a></p>
-</details>
-<details><summary>Bot提供者が配布前に準備すること</summary>
-<p>提供者はDiscord Developer Portalの「Installation」で <b>Guild Install</b> を有効にし、<code>bot</code> と <code>applications.commands</code>、上記の必要権限を設定します。他の主催者が通常の導入リンクで追加できるように、Public Botを有効にし、Requires OAuth2 Code Grantを無効にします。Gatewayで操作を受け取るため、Interactions Endpoint URLは空欄にします。</p>
-<p>提供者の環境でトークンを管理し、<code>DISCORD_GUILD_IDS</code> に利用を許可するサーバーIDをカンマ区切りで設定します。空欄だとBotの参加先すべてが対象になります。<code>python bot.py --multi</code> を1プロセスで常時稼働させ、主催者には導入リンクと問い合わせ先を渡します。複数サーバー運用の新規設定では各サーバーの管理者が審査を担当します。</p>
-<p class="sources">Discord公式　<a href="https://support.discord.com/hc/ja/articles/21334461140375" target="_blank" rel="noopener noreferrer">アプリを追加する手順</a>　<a href="https://docs.discord.com/developers/quick-start/getting-started" target="_blank" rel="noopener noreferrer">インストール設定</a>　<a href="https://docs.discord.com/developers/topics/permissions#permission-hierarchy" target="_blank" rel="noopener noreferrer">ロールの階層</a></p>
-</details></div>
-</section>
-<section id="flow" class="wrap">
-<div class="section-head"><div><div class="kicker">02 &nbsp; / &nbsp; WORKFLOW</div><h2>運用の流れ</h2></div><p class="aside">ステップを選ぶと、手順と画面例が切り替わります。</p></div>
-<div class="steps" role="tablist" aria-label="運用の5ステップ" hidden>
-<button type="button" role="tab" aria-selected="true" id="tab0" aria-controls="p0" tabindex="0"><span class="num">01</span>イベント作成</button>
-<button type="button" role="tab" aria-selected="false" id="tab1" aria-controls="p1" tabindex="-1"><span class="num">02</span>募集</button>
-<button type="button" role="tab" aria-selected="false" id="tab2" aria-controls="p2" tabindex="-1"><span class="num">03</span>参加申請</button>
-<button type="button" role="tab" aria-selected="false" id="tab3" aria-controls="p3" tabindex="-1"><span class="num">04</span>審査・承認</button>
-<button type="button" role="tab" aria-selected="false" id="tab4" aria-controls="p4" tabindex="-1"><span class="num">05</span>開催・終了</button>
-</div>
-<article class="panel" role="tabpanel" id="p0" aria-labelledby="tab0" tabindex="0">
-<div><div class="role"><span class="badge ">運営</span>#イベント管理</div><h3>イベントを作成して公開する</h3>
-<ol class="instructions"><li><div>「<b>イベントを追加</b>」を押し、イベント名・開催日時・公開用の概要を入力します。日時は翌日10時（日本時間）が入っているので、数字を書き換えます。</div></li><li><div>募集ページのURLと参加者限定の案内は任意です。送信後のプレビューで、上段の公開内容と下段の限定案内を確認します。</div></li><li><div>「<b>作成して受付開始</b>」で <strong class='ch'>#ようこそ</strong> に募集が掲載されます。続けて「定員・締切・通知」で受付条件を設定します。</div></li></ol>
-<p class="note">集合場所の詳細や入場方法は「参加者限定の案内」に入力します。公開用の概要はサーバーの全員が読めます。</p></div>
-<figure>
-<div class="screen">
-<div class="dock"><span class="channel"><svg aria-hidden="true" class="ico"><use href="#hash"/></svg>イベント管理</span><small>画面例 &nbsp; 1 / 5</small></div>
-<div class="mock">
-<div class="bot"><span class="ava"><svg class="ico" aria-hidden="true"><use href="#ticket"/></svg></span>イベント受付Bot <span class="app">アプリ</span></div>
-<div class="embed"><strong>イベントの概要</strong><div><small>イベント名</small><div class="field">第1回 サバゲー交流会</div></div><div><small>開催日時（日本時間）</small><div class="field">2027/02/14 10:00</div></div><div><small>公開用の概要</small><div class="field">初心者歓迎。午前からの交流会です。</div></div></div>
-</div></div>
-<figcaption>入力例です。日時・URLに誤りがあれば「修正する」で入力内容を保ったまま開き直せます。プレビューの有効時間は15分です。</figcaption>
-
-</figure></article>
-<article class="panel" role="tabpanel" id="p1" aria-labelledby="tab1" tabindex="0">
-<div><div class="role"><span class="badge ">運営</span>#ようこそ → ツイプラ</div><h3>共通の招待リンクで募集する</h3>
-<ol class="instructions"><li><div>Discordの <strong class='ch'>#ようこそ</strong> で「<b>招待を作成</b>」を開きます。招待先のチャンネル名が「ようこそ」になっているか確認します。</div></li><li><div>「招待リンクを編集する」で<b>有効期限30日・使用回数無制限</b>を選び、リンクをツイプラに貼ります。30日を超えそうなら、期限前に貼り替えます。</div></li><li><div>すでにサーバーにいる方には、イベント名と「#ようこそ から申請してください」と案内すれば十分です。</div></li></ol>
-<p class="note">招待リンクの期限とイベントの申請期限は別です。募集を早く終えて入室も止める場合は、サーバー設定の「招待」から該当リンクを取り消します。</p></div>
-<figure>
-<div class="screen">
-<div class="dock"><span class="channel"><svg aria-hidden="true" class="ico"><use href="#hash"/></svg>ようこそ</span><small>画面例 &nbsp; 2 / 5</small></div>
-<div class="mock">
-
-<div class="embed"><strong>招待リンクの設定例</strong><div class="example"><div>招待先</div><div># ようこそ</div><div>有効期限</div><div>30日</div><div>使用回数</div><div>無制限</div></div></div>
-</div></div>
-<figcaption>運営用の「ツイプラ掲載手順」からも確認できます。「個別招待（1回）」は最長1時間・1回限りのため、公開募集には使いません。</figcaption>
-
-</figure></article>
-<article class="panel" role="tabpanel" id="p2" aria-labelledby="tab2" tabindex="0">
-<div><div class="role"><span class="badge user">参加者</span>#ようこそ</div><h3>参加したい回を選んで申請する</h3>
-<ol class="instructions"><li><div>招待リンクからサーバーに入り、<strong class='ch'>#ようこそ</strong> でイベント名と開催日時を確認します。すでに参加済みなら、直接チャンネルを開きます。</div></li><li><div>該当する回の「<b>参加申請</b>」を押し、ツイプラ登録名またはXのIDを入力して送信します。備考は任意です。</div></li><li><div>同じ案内の「<b>状況確認</b>」で結果を確認します。承認されると、その回の <b>#お知らせ</b> と <b>#交流</b> が見えるようになります。</div></li></ol>
-<p class="note">申請内容は運営にだけ届きます。結果は本人用の画面で確認できます。Botから審査結果のDMは届きません。</p></div>
-<figure>
-<div class="screen">
-<div class="dock"><span class="channel"><svg aria-hidden="true" class="ico"><use href="#hash"/></svg>ようこそ</span><small>画面例 &nbsp; 3 / 5</small></div>
-<div class="mock">
-<div class="bot"><span class="ava"><svg class="ico" aria-hidden="true"><use href="#ticket"/></svg></span>イベント受付Bot <span class="app">アプリ</span></div>
-<div class="embed"><strong>第1回 サバゲー交流会</strong><p>初心者歓迎。午前からの交流会です。</p><div class="example"><div>開催日時（日本時間）</div><div>2027/02/14 10:00</div><div>募集状況</div><div>受付中</div><div>定員</div><div>30名</div></div><small>管理者の承認後に専用チャンネルが表示されます。</small></div>
-<div class="display"><span class="key go">参加申請</span><span class="key">状況確認</span><span class="key no">キャンセル</span></div></div></div>
-<figcaption>辞退する場合は「キャンセル」→「辞退を確定」を押します。承認済みなら、この回の参加者ロールが外れます。</figcaption>
-
-</figure></article>
-<article class="panel" role="tabpanel" id="p3" aria-labelledby="tab3" tabindex="0">
-<div><div class="role"><span class="badge ">運営</span>#申請管理</div><h3>名簿と照合して審査する</h3>
-<ol class="instructions"><li><div>申請が届いたら、対象のイベント名と、申請者のツイプラ登録名またはXのIDを募集ページの名簿と照合します。</div></li><li><div>一致すれば「<b>承認</b>」、確認が必要なら「<b>保留</b>」、参加を認めない場合は「<b>却下</b>」を選びます。判断を後で変える可能性がある場合は保留にします。</div></li><li><div>承認時にBotがその回の参加者ロールを付けます。<strong class='ch'>#イベント管理</strong> の「申請一覧」で参加状況を、<b>#操作履歴</b> で操作の記録を確認できます。</div></li></ol>
-<p class="note">間違って承認した場合は「承認取消」で専用チャンネルを閉じられます。却下・承認取消後は、本人が同じ回に再申請できません。</p></div>
-<figure>
-<div class="screen">
-<div class="dock"><span class="channel"><svg aria-hidden="true" class="ico"><use href="#hash"/></svg>申請管理</span><small>画面例 &nbsp; 4 / 5</small></div>
-<div class="mock">
-<div class="bot"><span class="ava"><svg class="ico" aria-hidden="true"><use href="#ticket"/></svg></span>イベント受付Bot <span class="app">アプリ</span></div>
-<div class="embed"><strong>第1回 サバゲー交流会</strong><div><small>ツイプラ登録名・X ID</small>サンプル参加者</div><div><small>状態</small><b id="state">承認待ち</b></div></div>
-<div class="display"><button class="key ok" data-verdict="承認済み" aria-pressed="false">承認</button><button class="key" data-verdict="保留" aria-pressed="false">保留</button><button class="key no" data-verdict="却下" aria-pressed="false">却下</button></div></div></div>
-<figcaption>上の3つのボタンで審査結果を比較できます。説明用のシミュレーションで、Discordには送信されません。</figcaption>
-<div id="judgment" aria-live="polite" class="result">承認待ちの間、参加者に専用チャンネルは見えません。</div>
-</figure></article>
-<article class="panel" role="tabpanel" id="p4" aria-labelledby="tab4" tabindex="0">
-<div><div class="role"><span class="badge ">運営</span>#イベント管理</div><h3>受付を閉じ、開催後に片付ける</h3>
-<ol class="instructions"><li><div>募集を止めるときは「<b>受付終了</b>」を押します。申請期限を設定した場合は期限で締まります。締切前に届いた申請は引き続き審査できます。</div></li><li><div>当日の案内は <b>#お知らせ</b> に投稿し、質問や交流には <b>#交流</b> を使います。終了後の連絡が済むまで専用チャンネルを残します。</div></li><li><div>運営だけが履歴を見られる状態に戻すには、「<b>アーカイブ</b>」→「<b>終了を確定</b>」を選択します。この回の参加者ロールが承認者から外れます。</div></li></ol>
-<p class="note">アーカイブは元に戻せません。一時的に募集を止める場合は「受付終了」を使います。再開時は期限を確認し、必要なら変更して「受付再開」を押します。</p></div>
-<figure>
-<div class="screen">
-<div class="dock"><span class="channel"><svg aria-hidden="true" class="ico"><use href="#hash"/></svg>イベント管理</span><small>画面例 &nbsp; 5 / 5</small></div>
-<div class="mock">
-<div class="bot"><span class="ava"><svg class="ico" aria-hidden="true"><use href="#ticket"/></svg></span>イベント受付Bot <span class="app">アプリ</span></div>
-<div class="embed"><strong>第1回 サバゲー交流会</strong><div class="example"><div>募集状況</div><div>受付終了</div><div>承認・処理中</div><div>24名</div><div>審査待ち</div><div>0名</div></div></div>
-<div class="display"><span class="key">申請一覧</span><span class="key">受付再開</span><span class="key no">アーカイブ</span></div></div></div>
-<figcaption>終了後も申請記録・操作履歴と空の参加者ロールは残ります。次の回を「複製」で作成する場合、参加資格と限定案内は引き継がれません。</figcaption>
-
-</figure></article>
-<div class="navEnd" hidden><button id="back" class="next" disabled><svg class="ico" style="transform:rotate(180deg)" aria-hidden="true"><use href="#arrow"/></svg>前の手順</button><span class="count" aria-live="polite" id="pos">01 / 05</span><button id="next" class="next"><span>次へ　募集</span><svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></button></div>
-</section>
-<section id="multiple" class="wrap">
-<div class="section-head"><div><div class="kicker">03 &nbsp; / &nbsp; MULTIPLE EVENTS</div><h2>複数のイベントを同時に募集する</h2></div><p class="aside">同じサーバーで2回分の交流会を募集する例</p></div>
-<p class="multiLead"><b>受付は1か所、審査と参加資格はイベントごと</b>に分かれます。2回目からは「#イベント管理」で回を追加するだけです。Botの再導入や <code>/setup</code> の再実行は不要です。</p>
-<div class="shared"><svg class="ico" aria-hidden="true"><use href="#hash"/></svg><b>ようこそ</b><span>共通の招待リンクから入室し、希望する回の「参加申請」を押します。</span></div>
-<div class="branches">
-<article class="eventExample"><h3><span class="letter">A</span>2/14　初心者交流会</h3>
-<p>定員 <b>20名</b>　申請期限 <b>2/12 18:00</b></p>
-<div class="gate"><b>Aの参加者ロール</b><span>→</span><span>Aの #お知らせ・#交流</span></div></article>
-<article class="eventExample"><h3><span class="letter">B</span>2/28　定例交流会</h3>
-<p>定員 <b>30名</b>　申請期限 <b>2/26 18:00</b></p>
-<div class="gate"><b>Bの参加者ロール</b><span>→</span><span>Bの #お知らせ・#交流</span></div></article>
-</div>
-<div class="scenario">
-<div class="scenarioIntro"><h3>同じ人が両方に申請したら？</h3><p>2回分の申請が「#申請管理」に別々に届きます。例を選ぶと、その人に見える専用チャンネルが変わります。</p></div>
-<div class="choices" role="group" aria-label="参加者の状況を選ぶ" hidden>
-<button type="button" data-case="0" aria-pressed="true">両方を申請</button><button type="button" data-case="1" aria-pressed="false">Aだけ承認</button><button type="button" data-case="2" aria-pressed="false">両方を承認</button><button type="button" data-case="3" aria-pressed="false">承認後にAを辞退</button>
-</div>
-<div class="caseReport" aria-live="polite" aria-atomic="true" hidden><div><b id="visibleA"></b><b id="visibleB"></b></div><p id="explainCase"></p></div>
-<div class="tablebox caseTable"><table aria-label="同じ参加者に見える専用チャンネルの変化">
-<thead><tr><th scope="col">申請・審査の状態</th><th scope="col">Aの専用チャンネル</th><th scope="col">Bの専用チャンネル</th></tr></thead>
-<tbody><tr><th scope="row">両方とも承認待ち</th><td>非公開</td><td>非公開</td></tr>
-<tr><th scope="row">Aを承認、Bは保留</th><td class="yes">閲覧可</td><td>非公開</td></tr>
-<tr><th scope="row">両方を承認</th><td class="yes">閲覧可</td><td class="yes">閲覧可</td></tr>
-<tr><th scope="row">両方の承認後にAを辞退</th><td>非公開</td><td class="yes">閲覧可</td></tr></tbody></table></div>
-</div>
-<div class="multiTips">
-<div><h3>作成時</h3><p>「イベントを追加」または「複製」を使います。審査カードで区別できるよう、<b>イベント名に日付や回数</b>を入れます。複製時は日時・募集URLを見直し、限定案内を入力して、公開後に定員・締切・通知を設定し直します。</p></div>
-<div><h3>募集と審査</h3><p>同じ招待リンクを両方の募集ページに掲載できます。各ページで対象のイベント名を明記します。審査時は「#申請管理」で回と名簿を照合し、各回の管理カードの「申請一覧」で人数を確認します。</p></div>
-<div><h3>締切と終了</h3><p>Aが満員になったり、Aをアーカイブしたりしても、Bの受付と参加資格は変わりません。<b>共通の招待リンクを取り消すとBの新規入室にも影響します。</b> Aの募集だけを止めるときはAの「受付終了」を使います。</p></div>
-</div>
-<p class="note"><strong>主催者が異なる場合</strong>　同じサーバーの運営は全イベントの申請を確認できます。担当者ごとに申請情報の閲覧範囲を分けたい場合は、主催団体ごとにサーバーを分け、それぞれで初期設定してください。</p>
-</section>
-<section id="access" class="alt"><div class="wrap">
-<div class="section-head"><div><div class="kicker">04 &nbsp; / &nbsp; ACCESS</div><h2>誰がどこまで見られる？</h2></div><p class="aside">イベントごとに承認された人だけが、その回の専用チャンネルに入れます。</p></div>
-<div class="tablebox"><table aria-label="Botが管理するチャンネルの閲覧権限"><thead><tr><th scope="col">チャンネル</th><th scope="col">一般メンバー<br>未承認</th><th scope="col">承認済みの<br>参加者</th><th scope="col">運営</th></tr></thead><tbody>
-<tr><th scope="row"># ようこそ<small>公開案内と申請</small></th><td>閲覧・操作</td><td>閲覧・操作</td><td class="yes">管理</td></tr>
-<tr><th scope="row"># お知らせ<small>集合場所・当日案内</small></th><td class="off">非公開</td><td class="yes">閲覧のみ</td><td class="yes">閲覧・投稿</td></tr>
-<tr><th scope="row"># 交流<small>質問や参加者の交流</small></th><td class="off">非公開</td><td class="yes">閲覧・投稿</td><td class="yes">閲覧・投稿</td></tr>
-<tr><th scope="row"># イベント管理<small>作成・編集・終了</small></th><td class="off">非公開</td><td class="off">非公開</td><td class="yes">管理</td></tr>
-<tr><th scope="row"># 申請管理<small>審査・問い合わせ</small></th><td class="off">非公開</td><td class="off">非公開</td><td class="yes">管理</td></tr>
-<tr><th scope="row"># 操作履歴<small>操作内容の記録</small></th><td class="off">非公開</td><td class="off">非公開</td><td class="yes">閲覧</td></tr>
-</tbody></table></div>
-<p class="hint">「#ようこそ」では、一般メンバーは案内の閲覧とボタン操作ができます。通常の投稿・添付・スレッド作成はできません。保留・却下・辞退・承認取消の状態では、その回の専用チャンネルは見えません。</p>
-<p class="hint"><b>既存チャンネルの確認</b>　この表はBotが作成するチャンネルの範囲です。サーバー内の既存の公開チャンネルも新規メンバーに見えます。「#ようこそ」だけを公開したい場合は、テキストとボイスの両方で、一般メンバーの閲覧権限を確認してください。</p>
-</div></section>
-<section id="tools" class="wrap">
-<div class="section-head"><div><div class="kicker">05 &nbsp; / &nbsp; PREPARATION</div><h2>募集を始める前に</h2></div></div>
-<div class="tools">
-<div class="tool"><h3><svg class="ico" aria-hidden="true"><use href="#check"/></svg>公開前のチェックリスト</h3>
-<label><input type="checkbox" autocomplete="off"><span>一般メンバーの権限で、公開範囲と申請ボタンを確認した。</span></label>
-<label><input type="checkbox" autocomplete="off"><span>公開用の概要に集合場所の詳細や個人情報が含まれていない。</span></label>
-<label><input type="checkbox" autocomplete="off"><span>定員・申請期限・24時間前の通知を確認した。</span></label>
-<label><input type="checkbox" autocomplete="off"><span>招待先が「#ようこそ」で、募集期間中にリンクが切れない。</span></label>
-<label><input type="checkbox" autocomplete="off"><span>申請を確認する担当者と、記録の保管期間を決めた。</span></label>
-<div class="act"><small id="tally" aria-live="polite">0 / 5 項目を確認</small><button id="clear" type="button">チェックを外す</button></div></div>
-<div class="tool"><h3><svg class="ico" aria-hidden="true"><use href="#copy"/></svg>ツイプラ掲載用の案内文</h3>
-<p class="sample" id="sample">【イベント名】に参加される方へ
-初めての方は、こちらからDiscordにご参加ください。
-【#ようこそ の招待リンク】
-
-サーバー内の「#ようこそ」で対象回の「参加申請」を押し、ツイプラ登録名またはXのIDを入力してください。すでに入室済みの方はそのまま申請できます。
-
-申請期限は【月日・時刻（日本時間）】です。結果は「状況確認」から確認できます。承認後は「#お知らせ」をご覧ください。</p>
-<div class="act"><small id="copyMsg" role="status">【 】の3か所を差し替えてください。</small><button type="button" id="copyBtn"><svg class="ico" aria-hidden="true"><use href="#copy"/></svg>案内文をコピー</button></div>
-</div></div>
-</section>
-<section class="alt" id="faq"><div class="wrap">
-<div class="section-head"><div><div class="kicker">06 &nbsp; / &nbsp; FAQ</div><h2>よくある質問</h2></div><button type="button" class="outline" id="expand">すべて開く</button></div>
-<details><summary>Botを追加できない、または /setup が見当たらないときは？</summary><p>まず導入先のサーバーと自分の管理者権限を確認します。Botがメンバー一覧にいる場合は、そのサーバー内でコマンドを開き直してください。解決しない場合は、Bot提供者に導入リンク、稼働状況、対象サーバーの利用許可、コマンド登録状況の確認を依頼します。初期設定済みのサーバーで /setup を実行すると、Discordの記録が再読み込みされます。</p></details>
-<details><summary>定員に達したときや、期限を過ぎたときは？</summary><p>承認済みとロール処理中の人数が定員に達すると、新規申請は停止します。申請中や保留中は席を確保しません。定員を空欄にすると人数制限はありません。申請期限が空欄なら、手動で受付を終了するまで期限による締切はありません。開催日時だけを設定しても自動では締まりません。</p></details>
-<details><summary>参加を辞退した後、もう一度申請できる？</summary><p>本人が「キャンセル」から辞退した場合は、1分後に空きがあり、受付中であれば再申請できます。却下や承認取消の場合は同じ回への再申請はできません。行き違いがあれば運営にお問い合わせください。</p></details>
-<details><summary>リマインダーはどこに届く？</summary><p>「定員・締切・通知」で開催24時間前の案内を「あり」にすると、開催まで24時間以内にBotが稼働しているときに、その回の「#お知らせ」に1回投稿します。全員へのメンションや個別DMは送りません。</p></details>
-<details><summary>申請情報はどこに残る？ 訂正や削除を依頼するには？</summary><p>DiscordのユーザーID、登録名またはXのID、備考、申請日時、審査結果、操作履歴をサーバーの運営限定チャンネルに記録します。外部データベースは使いません。辞退や終了だけでは消えません。「#ようこそ」の「申請情報の取り扱いについて」を開き、「お問い合わせ」から対象のイベントと依頼内容を送ってください。内容とDiscord IDが運営に届きます。</p></details>
-<details><summary>操作できないとき、運営はどう復旧する？</summary><p>まずBotの稼働状況、チャンネル権限、Botのロールが参加者ロールより上にあるかを確認します。受付停止中は原因を直して管理者が <b>/setup</b> で記録を再読み込みし、必要に応じて「#イベント管理」の「未完了の処理を再試行」を押します。<b>管理パネル・イベント投稿・進行中の申請カードや管理チャンネルのトピックは削除・変更しないでください。</b> 原本を失うと復元できない場合があります。</p></details>
-</div></section>
-</main>
-<footer><div class="wrap"><span>Discord イベント受付Bot　運用ガイド<br>画面例は説明用です。　<a href="./">ホーム</a>　<a href="terms.html">利用規約</a>　<a href="privacy.html">プライバシーポリシー</a></span><a href="#top">ページ上部へ ↑</a></div></footer>
+:root{--ink:#1b2443;--muted:#52627b;--accent:#493acf;--line:#d9dfef;--tint:#f1f1ff;--teal:#007867;--pale:#e7f7f3;--red:#ad3437}
+*{box-sizing:border-box}html{scroll-padding-top:82px}body{margin:0;color:var(--ink);background:#edf0f8;font:16px/1.78 "Noto Sans JP","Yu Gothic Medium",Meiryo,sans-serif;overflow-wrap:anywhere}
+main,.bar{width:min(960px,100% - 36px);margin:auto}header{background:#fffffffa;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}.bar,.brand,.line,footer,.route,.hero,.tags,.tool{display:flex;align-items:center;gap:12px}.bar,.line,footer,.tool{justify-content:space-between}.bar{height:66px}.brand{font-weight:700;color:var(--ink)}.brand img{width:35px;border-radius:10px}.bar nav{display:flex;align-items:center;gap:18px}.bar a{font-size:14px}button,a{font:inherit;color:var(--accent);text-decoration:none;cursor:pointer}button{border:0;background:var(--tint);padding:9px 16px;border-radius:8px;font-size:14px;font-weight:700}a:hover{text-decoration:underline}button:hover{filter:brightness(.95)}:focus-visible{outline:3px solid #168bb5;outline-offset:4px}
+section{background:white;margin:28px auto;padding:46px 56px 25px;border-radius:20px;box-shadow:0 4px 22px #27296509;scroll-margin-top:8px}.line,footer{color:var(--muted);font-size:13px;font-weight:700}.line{border-bottom:1px solid var(--line);padding-bottom:15px}.line span:first-child{color:var(--accent);letter-spacing:.08em}footer{border-top:1px solid var(--line);padding-top:14px;margin-top:32px;font-size:12px}footer span:last-child{font:700 14px Arial;letter-spacing:.08em}
+h1,h2,h3,p,figure,ul,ol,blockquote{margin:0}h1,h2,h3{line-height:1.4;letter-spacing:.01em;text-wrap:balance}h1{font-size:clamp(29px,5vw,48px);color:white;letter-spacing:.03em}h2{font-size:clamp(24px,3.5vw,34px);margin:24px 0 12px}h3{font-size:20px;margin:24px 0 9px}h3:first-child{margin-top:0}p+p{margin-top:8px}.lead{font-size:17px;color:var(--muted);margin-bottom:24px}strong,b{font-weight:700}code,kbd{font:700 .94em "Noto Sans JP",sans-serif;color:#4536be;background:var(--tint);padding:.07em .3em;border-radius:.3em;box-decoration-break:clone;-webkit-box-decoration-break:clone}kbd{color:#283654;background:#eaf0f8}.hero{justify-content:space-between;color:white;position:relative;isolation:isolate;overflow:hidden;gap:18px;background:#342995;border-radius:16px;padding:39px;margin-top:22px}.hero:after,.hero:before{content:"";position:absolute;right:25%;width:24px;height:24px;background:white;border-radius:100%;top:-12px}.hero:after{bottom:-12px;top:auto}.hero>div{width:68%}.hero img{width:21%;border-radius:23%;box-shadow:0 12px 34px #18105862;transform:rotate(5deg)}.hero p{font-weight:700;color:#b7f8ec;font-size:18px;letter-spacing:.08em;margin-bottom:9px}.hero small{display:block;color:#ecebff;margin-top:11px;font-size:15px}.hero i{position:absolute;right:calc(25% + 11px);top:21px;bottom:21px;border-right:2px dashed #ffffff58}.route{gap:8px;margin:22px 0 28px;justify-content:space-between}.route a{font-size:15px;text-align:center;background:var(--tint);border-radius:8px;flex:1;padding:12px 4px;font-weight:bold}.route a:nth-last-child(-n+3){color:var(--teal);background:var(--pale)}.route span{color:#8190ab}.toc{display:grid;grid-template-columns:1fr 1fr;gap:0 32px}.toc a{display:flex;align-items:center;gap:13px;padding:16px 0;border-bottom:1px solid var(--line);font-weight:bold;color:var(--ink)}.toc em{font:700 16px Arial;color:var(--accent)}.toc small{display:block;color:var(--muted);font-weight:400;font-size:13px}.toc i{margin-left:auto;color:#7d87a7;font-style:normal}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:start;margin:20px 0}.wide{grid-template-columns:1.1fr 1fr}.center{align-items:center}.cols>*{min-width:0}ol{list-style:none;counter-reset:step;padding:0}ol>li{counter-increment:step;padding-left:38px;position:relative;margin-bottom:17px}ol>li:before{content:counter(step);position:absolute;left:0;top:2px;width:26px;height:26px;background:var(--accent);border-radius:50%;text-align:center;font:700 14px/26px Arial;color:white}li b:first-child{display:block;margin-bottom:3px}ul{padding-left:1.4em}ul li+li{margin-top:6px}li::marker{color:var(--accent)}.note,blockquote,.warn{padding:16px 20px;margin:19px 0;background:var(--pale);border-radius:10px;border-left:4px solid #129985}.note b,.note strong{color:#006858}blockquote{background:var(--tint);border-color:var(--accent)}.warn{background:#fff1eb;border-color:#ce4b2b}.warn b,.warn strong{color:#a3341d}.fine,figcaption{font-size:14px;color:var(--muted);line-height:1.65}figure{text-align:center}figure img{display:block;width:100%;height:auto;border-radius:11px;box-shadow:0 4px 10px #28304a18;cursor:zoom-in}figcaption{margin-top:9px;text-align:left;font-size:13px}figcaption b{color:var(--accent);margin-right:8px}figure+figure{margin-top:20px}.smallpic{max-width:72%;margin-inline:auto}.mini{max-width:185px;display:block;border-radius:7px;margin-top:7px}
+table{width:100%;border-collapse:collapse;text-align:left;margin:12px 0 18px;font-size:15px;line-height:1.65}td,th{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#f0f2fb;color:#34416c;font-weight:700}td:first-child{font-weight:700;color:#303c64;width:25%}.matrix td,.matrix th{text-align:center}.matrix td:first-child,.matrix th:first-child{text-align:left;width:36%}.matrix td:nth-child(2){color:var(--teal);font-weight:700}.tag{display:inline-block;color:var(--accent);background:var(--tint);font-size:13px;padding:3px 9px;border-radius:5px;font-weight:700}.tag.green{color:var(--teal);background:var(--pale)}.sample{border:1px solid var(--line);border-radius:12px;padding:18px 22px}.sample b{color:var(--accent)}.sample p{margin-top:8px}.tasks{border-top:1px solid var(--line);margin-top:12px}.tasks label{display:flex;padding:12px 0;border-bottom:1px solid var(--line);gap:12px;cursor:pointer}.tasks input{width:19px;height:19px;flex:0 0 auto;margin-top:5px;accent-color:var(--teal)}.tasks label:has(:checked){color:var(--teal)}.tool{margin-top:20px}.tool h3{margin:0}.tool small{color:var(--teal);font-weight:700}.question{padding:12px 0;border-bottom:1px solid var(--line)}.question b{display:block;color:var(--accent);margin-bottom:4px}dialog{padding:14px;border:0;max-width:min(92vw,820px);background:#fff;border-radius:16px}dialog::backdrop{background:#141427cd}dialog img{width:100%;max-height:74vh;object-fit:contain;display:block;margin:auto}dialog .tool{gap:15px;font-size:14px;margin:10px 0 0}
+@media screen and (max-width:740px){body{font-size:15px}.bar nav a,.hero i,.hero:after,.hero:before{display:none}.bar{height:56px}main,.bar{width:calc(100% - 20px)}.bar nav{gap:5px}.bar button{font-size:12px;padding:9px}.brand{gap:6px}.bar .brand{font-size:14px}section{padding:23px 18px 16px;margin:13px 0;border-radius:14px}.line{font-size:11px}.hero{padding:21px 16px;gap:8px}.hero>div{width:100%}.hero h1{font-size:clamp(22px,6.4vw,34px)}.hero p,.hero small{font-size:12px}.hero img{width:18%}.route{gap:3px;margin:14px 0}.route a{font-size:13px;padding:9px 1px}.toc,.cols{grid-template-columns:1fr;gap:16px}.toc{gap:0}.toc a{padding:12px 0}.lead{font-size:15px}.note,blockquote,.warn{padding:13px}h3{font-size:18px}th,td{padding:8px 5px}table{font-size:13px}.matrix{font-size:12px}.matrix td:first-child,.matrix th:first-child{width:32%}.fine,figcaption{font-size:12px}footer{font-size:10px}.tool{flex-wrap:wrap}.smallpic{max-width:82%}figure{max-width:475px;margin:auto}}
+@page{size:A4;margin:0}
+@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{background:#fff;font-size:10.7pt;line-height:1.75}header,dialog,button,.web,footer a{display:none!important}main{width:100%}section{padding:14mm 16mm 12mm;margin:0;min-height:296mm;border-radius:0;box-shadow:none;break-after:page;display:flex;flex-direction:column}section:last-of-type{break-after:auto}section>div.content{flex:1}.line{font-size:9pt;padding-bottom:11px}footer{margin-top:15px;font-size:8.3pt}h2{font-size:22pt;margin:23px 0 10px}h3{font-size:14pt;margin:20px 0 8px}.lead{font-size:11.5pt;margin-bottom:21px}.cols{gap:23px;margin:18px 0}figure img{box-shadow:none;border-radius:8px}figcaption{font-size:9pt;margin-top:6px}.fine{font-size:9.5pt}.note,blockquote,.warn{padding:14px 17px;margin:16px 0}th,td{padding:9px 10px}table{font-size:10.3pt;line-height:1.62}.hero{padding:30px}h1{font-size:30pt}.hero small{font-size:10.5pt}.hero p{font-size:12pt}.toc{column-gap:25px}.toc small{font-size:9pt}.toc a{padding:16px 0}.route a{font-size:10.5pt}.tasks input{appearance:none;border:1.5px solid #8392a7;border-radius:3px;width:14px;height:14px}.tasks label{color:var(--ink)!important;padding:10px 0}.question{padding:10px 0}.tag{font-size:9pt}.sample{padding:15px}a{color:inherit}ol>li{margin-bottom:14px}ol>li:before{top:0}}
+@media print{section:not(#home){padding:12mm 15mm 9mm;line-height:1.65}section:not(#home) h2{margin:16px 0 7px}section:not(#home) h3:not(:first-child){margin:15px 0 6px}.lead{margin-bottom:15px;font-size:11pt}.cols{margin:14px 0;gap:21px}th,td{padding:7px 9px}table{margin:9px 0 13px}.warn,.note,blockquote{padding:12px 15px;margin:13px 0}footer{margin-top:9px;padding-top:10px}.content>:last-child{margin-bottom:0}#review .cols{grid-template-columns:1.1fr 1fr}#review .sample{padding:11px 15px}#review td:first-child{width:18%}#review .cols figure{width:94%;margin:auto}#review .cols{gap:14px;margin-bottom:10px}#review .sample p{margin-top:5px}#staff figure+figure{margin-top:12px}#staff .matrix{line-height:1.5}#create figure img[alt^="イベントの追加フォーム"]{width:94%;margin:auto}#create figure:has(img[alt^="イベントの追加フォーム"]) figcaption{padding-left:3%}}#sharing,#permissions{scroll-margin-top:90px}
+@media print{#help .question{margin:6px 0;padding:6px 0}#help .question,#staff .content>p{line-height:1.5;font-size:10pt}#staff .content>p{margin:6px 0}#help{break-after:auto}#help .tasks label{padding:6px 0}#help .question{margin:0;padding:5px 0}#help .question b{margin-bottom:2px}#staff .matrix td,#staff .matrix th{padding:4px 8px}#staff .cols{margin:8px 0}#staff .note{margin:8px 0;padding:8px 12px}#staff figure{max-width:90%;margin:auto}}
+</style></head><body>
+<header><div class="bar"><a href="./" class="brand"><img src="icon.png" alt="">イベント受付Bot</a><nav><a href="#home">目次</a><a href="#staff">運営招待</a><a href="#review">申請の審査</a><a href="#help">困ったとき</a><button id="print">印刷・PDF保存</button></nav></div></header><main><section id="home"><div class="line"><span>EVENT RECEPTION　/　運営者ガイド</span><span>Cloudflare Workers 版</span></div><div class="content"><div class="hero"><div><p>Discord イベント受付Bot</p><h1>運営マニュアル</h1><small>導入から参加申請の承認、開催後の整理まで</small></div><i></i><img src="icon.png" alt=""></div>
+<h3>最初のイベントを開くまで</h3>
+<div class="route"><a href="#setup">初期設定</a><span>›</span><a href="#create">作成</a><span>›</span><a href="#rooms">公開</a><span>›</span><a href="#invite">募集</a><span>›</span><a href="#review">承認</a></div>
+<p>参加者には <b>#ようこそ</b> で希望の回に申請してもらいます。運営が <b>#申請管理</b> で承認すると、その回のチャンネルが開きます。</p>
+<h3>目的から探す</h3><div class="toc"><a href="#setup"><em>02</em><div>導入と初期設定<small>最初の /setup と公開範囲</small></div><i>›</i></a><a href="#create"><em>03</em><div>イベント作成<small>フォームの入力例</small></div><i>›</i></a><a href="#rooms"><em>04</em><div>部屋の追加と公開<small>プレビューとテストの違い</small></div><i>›</i></a><a href="#staff"><em>05</em><div>運営に招待<small>担当者の追加・解除と権限</small></div><i>›</i></a><a href="#invite"><em>06</em><div>募集と招待URL<small>定員・締切・案内文の例</small></div><i>›</i></a><a href="#review"><em>07</em><div>申請と承認<small>名簿の照合、保留、辞退</small></div><i>›</i></a><a href="#close"><em>08</em><div>複数開催と終了処理<small>アーカイブと完全削除</small></div><i>›</i></a><a href="#help"><em>09</em><div>チェックと復旧<small>募集前の点検とエラー対応</small></div><i>›</i></a></div>
+<div class="note"><b>イベント当日の担当者へ</b><br>担当者の追加は5ページ、受付の判断は7ページ、終了時の処理は8ページを参照してください。イベント別の担当者は、申請の承認を全体運営に依頼します。</div>
+<p class="fine">画面はDiscordのPC版から必要な箇所を抜粋しました。画面内の「test4」は撮影用のイベント名です。<span class="web">画面写真を選ぶと拡大できます。</span></p></div><footer><span>イベント受付Bot　/　運営マニュアル</span><span>01　/　09</span></footer></section>
+<section id="setup"><div class="line"><span>EVENT RECEPTION　/　導入と初期設定</span><span>サーバー管理者</span></div><div class="content"><h2>Botを導入し、受付を開く</h2><p class="lead">サーバー管理者が初回に行います。設定済みなら、次のページから始めてください。</p>
+<div class="cols wide"><div><ol>
+<li><b>Botの導入リンクを受け取る</b>提供者に利用するサーバーを伝え、利用登録と専用リンクを依頼します。主催者側でPCを常時起動したり、Pythonを用意したりする必要はありません。</li>
+<li><b>対象サーバーを選んで認証する</b>リンクを開き、Bot名を確認して「サーバーに追加」を選びます。対象と権限を確認して認証します。</li>
+<li><b>Discordで <code>/setup</code> を実行する</b>サーバーのチャットでコマンドを選び、Botの案内にある「公開受付を作成・再確認」を押します。</li>
+</ol></div><div><figure><img src="images/setup.png" alt="「公開受付を作成・再確認」の位置（旧画面）" tabindex="0" role="button" aria-label="「公開受付を作成・再確認」の位置（旧画面）を拡大"><figcaption><b>図 01</b>「公開受付を作成・再確認」の位置（旧画面）</figcaption></figure><div style="margin-top:20px" class="smallpic"><figure><img src="images/channels.png" alt="運営用の共通チャンネル" tabindex="0" role="button" aria-label="運営用の共通チャンネルを拡大"><figcaption><b>図 02</b>運営用の共通チャンネル</figcaption></figure></div></div></div>
+<h3>作成された4つのチャンネルを確認する</h3>
+<table><thead><tr><th>チャンネル</th><th>誰が何に使うか</th></tr></thead><tbody>
+<tr><td>#ようこそ</td><td>募集を読み、ボタンで申請する。初期設定では一般メンバーは閲覧のみ。</td></tr>
+<tr><td>#イベント管理</td><td>管理者と全体運営がイベントを作成し、公開や運営招待を行う。</td></tr>
+<tr><td>#申請管理</td><td>管理者と全体運営が参加申請を審査し、問い合わせを確認する。</td></tr>
+<tr><td>#操作履歴</td><td>管理者と全体運営が、申請やロール変更などの経緯を確認する。</td></tr></tbody></table>
+<div class="note"><b>一般メンバーからの見え方を確認</b><br>「ロールとしてサーバーを表示」で @everyone の見え方を確認します。他の部屋は自動で非公開になりません。#ようこそ の閲覧・投稿はDiscordで変更でき、<code>/setup</code> を再実行しても設定が残ります。</div>
+<p class="fine">管理者はBotのロールを専用ロールより上に配置します。Bot自体への管理者権限は不要です。全体運営を任せる手順は <a href="#staff">5ページ</a> にあります。</p></div><footer><span>イベント受付Bot　/　運営マニュアル</span><a href="#home">目次へ戻る ↑</a><span>02　/　09</span></footer></section>
+<section id="create"><div class="line"><span>EVENT RECEPTION　/　イベント作成</span><span>全体運営</span></div><div class="content"><h2>イベントを作成する</h2><p class="lead">最初の送信で、作成者だけが見られるプレビューが開きます。ここではまだ公開されません。</p>
+<div class="cols wide center"><div><h3>管理パネルを開く</h3><p><kbd>#イベント管理</kbd> の冒頭にあるBotの投稿で「イベントを追加」を押します。</p><p class="fine">以前の回と似ている場合は、その回の「複製」から基本情報を再利用できます。</p></div><figure><img src="images/start.png" alt="新しいイベントの作成を開始" tabindex="0" role="button" aria-label="新しいイベントの作成を開始を拡大"><figcaption><b>図 03</b>新しいイベントの作成を開始</figcaption></figure></div>
+<div class="cols"><div><figure><img src="images/create.png" alt="イベントの追加フォーム。＊は必須項目" tabindex="0" role="button" aria-label="イベントの追加フォーム。＊は必須項目を拡大"><figcaption><b>図 04</b>イベントの追加フォーム。＊は必須項目</figcaption></figure></div>
+<div><h3>入力例　春の交流会</h3>
+<ol>
+<li><b>イベント名</b>「4月12日 春の交流会・午前の部」など、日付や時間帯で他の回と区別します。</li>
+<li><b>開催日時（日本時間）</b>初期値は翌日の10時です。数字を書き換えて、未来の日時を <code>YYYY/MM/DD HH:MM</code> で入力します。</li>
+<li><b>公開する概要</b>「初参加歓迎。見学希望の方は備考へ。ツイプラの登録名で申請してください。」</li>
+<li><b>募集ページのURL（任意）</b>ツイプラなどの募集ページを <code>https://</code> から入力します。</li>
+<li><b>承認後に伝える限定案内（任意）</b>「会場の東口に9時45分集合」など、参加者向けの連絡を記載します。</li>
+</ol></div></div>
+<div class="note"><b>「公開する概要」と「限定案内」の違い</b><br>概要は #ようこそ で公開されます。限定案内は運営側の管理カードと専用の #お知らせ に表示されます。住所や電話番号など、個人の連絡先は記載しないでください。</div></div><footer><span>イベント受付Bot　/　運営マニュアル</span><a href="#home">目次へ戻る ↑</a><span>03　/　09</span></footer></section>
+<section id="rooms"><div class="line"><span>EVENT RECEPTION　/　部屋の追加と公開</span><span>全体運営</span></div><div class="content"><h2>チャンネルを選び、公開する</h2><p class="lead">追加したい部屋と担当者は、公開する前にプレビューで指定します。</p>
+<div class="cols wide center"><div><h3>標準で作成される6部屋</h3><p>テキストは <b>#お知らせ・#交流・#質問・#運営</b> の4つ、ボイスチャンネル（VC）は <b>一般・運営用</b> の2つです。</p><p>この構成だけでよければ、追加の設定は不要です。</p></div><figure><img src="images/preview.png" alt="作成者だけに表示されるプレビューの操作欄" tabindex="0" role="button" aria-label="作成者だけに表示されるプレビューの操作欄を拡大"><figcaption><b>図 05</b>作成者だけに表示されるプレビューの操作欄</figcaption></figure></div>
+<h3>必要な部屋だけ追加する</h3>
+<div class="cols"><div><figure><img src="images/layout.png" alt="名称を1行ずつ入力し、初期権限を選択" tabindex="0" role="button" aria-label="名称を1行ずつ入力し、初期権限を選択を拡大"><figcaption><b>図 06</b>名称を1行ずつ入力し、初期権限を選択</figcaption></figure></div><div><ol>
+<li><b>「チャンネルを追加」を押す</b>例として「持ち物」「会場案内」を1行ずつ入力します。追加は合計8件、名前は各24文字までです。</li>
+<li><b>種類と初期権限を選んで送信</b>同じ権限の部屋をまとめて登録できます。違う権限の部屋はもう一度開いて追加します。</li>
+<li><b>プレビューで見直す</b>「追加分をリセット」は任意の追加分をすべて消します。基本情報は「内容を修正」で直せます。</li>
+</ol></div></div>
+<p class="fine">テキストは「参加者も投稿可」「参加者は閲覧のみ」「運営限定」、VCは「参加者と運営」「運営限定」から選べます。「追加運営を選ぶ」で公開時の担当者も指定できます。</p>
+<h3>最後に公開先を選ぶ</h3>
+<table><tr><td>この内容で公開</td><td>#ようこそ に募集カードが出ます。続けて <a href="#invite">定員・締切・通知</a> を設定します。</td></tr>
+<tr><td>運営限定でテスト</td><td>#イベント管理 にだけ申請カードが出ます。テストでも専用の部屋とロールが実際に作成され、指定した追加運営に権限が付きます。</td></tr></table>
+<p class="fine">作成が「準備中」で止まったら、同じカードの「再試行」を押します。新しい回を作り直すと重複するため、先に管理カードを確認してください。</p></div><footer><span>イベント受付Bot　/　運営マニュアル</span><a href="#home">目次へ戻る ↑</a><span>04　/　09</span></footer></section>
+<section id="staff"><div class="line"><span>EVENT RECEPTION　/　運営に招待</span><span>運営の分担</span></div><div class="content"><h2>その回の運営にメンバーを招待する</h2><p class="lead">当日の連絡や質問対応を頼む人には、担当するイベントの運営ロールを付けます。</p>
+<div class="cols wide"><div><ol>
+<li><b>対象イベントの管理カードを探す</b>管理者か全体運営が <kbd>#イベント管理</kbd> でイベント名と日時を確認します。</li>
+<li><b>「運営に招待」を押す</b>サーバー内のメンバーを選びます。未参加の人には先にサーバーへ入ってもらいます。</li>
+<li><b>イベント名と選択した人を確認して送信</b>その場で専用の運営ロールが付きます。DMや招待URLは届きません。担当者には #運営 が見えるか確認してもらいます。</li>
+</ol></div><div><figure><img src="images/manage.png" alt="管理カードの青い「運営に招待」" tabindex="0" role="button" aria-label="管理カードの青い「運営に招待」を拡大"><figcaption><b>図 07</b>管理カードの青い「運営に招待」</figcaption></figure><figure><img src="images/staff.png" alt="対象の回と残り人数を確認して送信" tabindex="0" role="button" aria-label="対象の回と残り人数を確認して送信を拡大"><figcaption><b>図 08</b>対象の回と残り人数を確認して送信</figcaption></figure></div></div>
+<div class="note"><b>追加と解除を使い分ける</b><br>既存の担当者を含めて合計5人まで招待できます。担当者を外すときは「運営メンバー」で<b>残す人だけ</b>を選びます。空欄で送るとBotで指定した全員が外れます。</div>
+<h3>どのロールを付けるか</h3>
+<table class="matrix"><thead><tr><th>担当する操作</th><th>全体運営</th><th>その回の運営</th><th>参加者</th></tr></thead><tbody>
+<tr><td>Botでの編集・承認・削除</td><td>可能</td><td>不可</td><td>不可</td></tr>
+<tr><td>#お知らせ</td><td>投稿可</td><td>投稿可</td><td>閲覧のみ</td></tr>
+<tr><td>#交流・#質問・一般VC</td><td>利用可</td><td>利用可</td><td>利用可</td></tr>
+<tr><td>#運営・運営用VC</td><td>利用可</td><td>利用可</td><td>非表示</td></tr>
+<tr><td>他の回の運営用チャンネル</td><td>利用可</td><td>非表示</td><td>非表示</td></tr></tbody></table>
+<p id="sharing"><b>共通チャンネルだけを共有する</b>　チャンネルの「権限」で担当者を個別に追加します。Botの管理権限は付きません。カテゴリーで追加すると同期先の申請や備考も見える場合があります。</p>
+<p><b>全イベントの管理を任せる</b>　管理者が「サーバー設定」→「ロール」で <code>【Bot管理】全体運営</code> を付与します。完全削除もできるため担当者を限定します。</p>
+<p class="fine">表は各ロールの初期設定です。運営招待は専用運営ロールのある受付中・受付終了の回で使えます。</p></div><footer><span>イベント受付Bot　/　運営マニュアル</span><a href="#home">目次へ戻る ↑</a><span>05　/　09</span></footer></section>
+<section id="invite"><div class="line"><span>EVENT RECEPTION　/　募集と招待URL</span><span>全体運営</span></div><div class="content"><h2>募集条件を設定して案内する</h2><p class="lead">募集ページに招待URLを載せる前に、受付の条件と #ようこそ の表示を確認します。</p>
+<div class="cols center"><div><h3>「定員・締切・通知」を開く</h3><p><b>定員</b>　承認できる人数を指定します。0は無制限。満員でも申請が届く場合があるので、募集を止めるときは「受付終了」を押します。</p>
+<p><b>締切</b>　日本時間で開催日時以前に設定します。空欄では期限が付きません。</p>
+<p><b>開催24時間前の案内</b>　「あり」にすると、その回の #お知らせ にBotが案内します。初期値は「なし」です。</p></div><figure><img src="images/options.png" alt="定員・締切・前日案内の初期値" tabindex="0" role="button" aria-label="定員・締切・前日案内の初期値を拡大"><figcaption><b>図 09</b>定員・締切・前日案内の初期値</figcaption></figure></div>
+<h3>目的に合わせて招待リンクを使い分ける</h3>
+<table><tr><th>目的</th><th>操作</th></tr>
+<tr><td>ツイプラなどで募集</td><td>Discordの <b>#ようこそ</b> で「招待を作成」→「招待リンクを編集」。選択できる場合は<b>有効期限30日・使用回数無制限</b>に設定し、作成したURLを掲載します。</td></tr>
+<tr><td>1人だけ案内</td><td>管理カードの「個別招待（1回）」を使います。最大1時間、締切が近い場合は締切まで有効。必要なら招待対象のDiscordユーザーIDを指定します。</td></tr></table>
+<div class="warn"><b>招待URLの有効期限と申請の締切は別です。</b><br>サーバーへの入室だけでは専用チャンネルは開きません。「受付終了」やイベントの削除後も共通URLは残ります。募集終了時は他の回で利用中か確認してから、不要な招待をDiscordで失効させます。</div>
+<div class="tool"><h3>募集ページ用の案内文</h3><button id="copy">案内文をコピー</button></div>
+<blockquote id="template">【イベント名】の参加者は、こちらの招待URLからDiscordにお入りください。<br>【招待URL】<br>#ようこそ で該当回の「参加申請」を押し、ツイプラの登録名またはXのIDを入力してください。承認後、専用チャンネルが表示されます。</blockquote>
+<p class="fine">【イベント名】と【招待URL】を実際の内容に置き換えます。<span id="copied" aria-live="polite"></span></p></div><footer><span>イベント受付Bot　/　運営マニュアル</span><a href="#home">目次へ戻る ↑</a><span>06　/　09</span></footer></section>
+<section id="review"><div class="line"><span>EVENT RECEPTION　/　申請と承認</span><span>参加者・全体運営</span></div><div class="content"><h2>参加申請を確認し、承認する</h2><p class="lead">申請は #申請管理 に届きます。イベント名と申請者の組み合わせを確認してから操作します。</p>
+<div class="cols center"><div><h3>参加者が行うこと</h3>
+<p><kbd>#ようこそ</kbd> で参加する回の「参加申請」を押し、募集時と同じ登録名かXのIDを送信します。備考は任意です。</p>
+<div style="margin:14px 0"><figure><img src="images/lobby.png" alt="参加者が使う3つのボタン" tabindex="0" role="button" aria-label="参加者が使う3つのボタンを拡大"><figcaption><b>図 10</b>参加者が使う3つのボタン</figcaption></figure></div></div><figure><img src="images/apply.png" alt="登録名と備考。個人の連絡先は不要" tabindex="0" role="button" aria-label="登録名と備考。個人の連絡先は不要を拡大"><figcaption><b>図 11</b>登録名と備考。個人の連絡先は不要</figcaption></figure></div>
+<h3>運営が行うこと</h3>
+<p>管理者か全体運営が、対象の回とカード上部のDiscordユーザー・数字のIDを確認します。登録名や備考は自己申告です。判断に迷ったら保留し、募集元で照合してください。</p>
+<div class="sample" style="margin-top:13px"><p style="margin:0"><b>照合例</b>　午前の名簿にいる「そら」さんが午後の回に申請したら、いったん<b>保留</b>にします。希望の回を確認し、間違いなら本人に正しい回で申請してもらいます。</p></div>
+<table><tr><td>承認</td><td>その回の参加ロールを付与。本人の画面に専用チャンネルが表示されます。</td></tr>
+<tr><td>保留</td><td>確認が済むまで権限を付けずに待ちます。後で承認・却下を選べます。</td></tr>
+<tr><td>却下</td><td>本人は再申請できません。判断がつかない場合は「保留」を選びます。</td></tr>
+<tr><td>承認取消</td><td>その回の参加ロールだけを解除します。運営ロールは残ります。</td></tr></table>
+<div class="note"><b>結果の確認と辞退</b><br>本人は「状況確認」で結果を確認します。「キャンセル」→「辞退を確定」で辞退し、受付期間内なら1分後から再申請できます。</div>
+<p class="fine">申請内容は #申請管理 に残り、閲覧権限のある人が確認できます。訂正や削除の相談は #ようこそ の「申請情報の取り扱いについて」→「お問い合わせ」から送れます。</p></div><footer><span>イベント受付Bot　/　運営マニュアル</span><a href="#home">目次へ戻る ↑</a><span>07　/　09</span></footer></section>
+<section id="close"><div class="line"><span>EVENT RECEPTION　/　複数開催と終了処理</span><span>開催と整理</span></div><div class="content"><h2>複数の回を運営し、終了後に整理する</h2><p class="lead">同じサーバーでも、参加申請、承認、ロール、チャンネルは回ごとに分かれます。</p>
+<h3>午前と午後の2回を開催する例</h3>
+<p>「4月12日・午前」「4月12日・午後」を別イベントとして作成します。共通のサーバー招待URLを案内し、両方に参加する人にはそれぞれの回で申請してもらいます。</p>
+<table><thead><tr><th>メンバー例</th><th>午前の部</th><th>午後の部</th></tr></thead><tbody>
+<tr><td>あおい</td><td>承認済み。参加者の部屋を利用可</td><td>未申請。専用の部屋は非表示</td></tr>
+<tr><td>ひなた</td><td>承認済み。参加者の部屋を利用可</td><td>承認済み。参加者の部屋を利用可</td></tr>
+<tr><td>かえで</td><td>担当運営。運営用VCにも接続可</td><td>参加者。運営用VCは非表示</td></tr></tbody></table>
+<p>当日は「申請一覧」で承認状況を確認します。<b>#質問</b> は運営が定期的に確認し、雑談は <b>#交流</b> に案内します。会話用テキストでは通常のメンションや画像・ファイル投稿、リアクション、公開スレッドを利用できます。</p>
+<h3>どこまで残したいかで操作を選ぶ</h3>
+<table><thead><tr><th>操作</th><th>対象の回に起きること</th></tr></thead><tbody>
+<tr><td>受付終了</td><td>新規申請を止めます。承認済みの人はそのまま利用できます。締切を過ぎている場合は、期限を更新してから「受付再開」を押します。</td></tr>
+<tr><td>アーカイブ<img src="images/archive.png" alt="アーカイブを確定" class="mini"></td><td>確認後、専用の部屋を管理者・全体運営限定に戻し、参加者とBotで指定した運営のロールを順次解除します。部屋・投稿・専用ロール自体・申請記録は残ります。Botからの再開はできません。</td></tr>
+<tr><td>完全削除</td><td>専用チャンネル内の全投稿、カテゴリー、専用ロール、募集・申請・管理カードを削除します。受付中・受付終了・アーカイブ済みの回で使用できます。</td></tr></tbody></table>
+<div class="warn"><b>完全削除は取り消せません。</b><br>対象のイベント名と12桁の識別子を入力して送信します。資料を残す場合は先に保存してください。別の回、共通チャンネル、操作履歴、問い合わせ、招待URLは残ります。操作履歴にはDiscord IDなどが含まれる場合があります。</div></div><footer><span>イベント受付Bot　/　運営マニュアル</span><a href="#home">目次へ戻る ↑</a><span>08　/　09</span></footer></section>
+<section id="help"><div class="line"><span>EVENT RECEPTION　/　チェックと復旧</span><span>運営者共通</span></div><div class="content"><h2>募集前の確認とトラブル対応</h2><p class="lead">担当者が交代するときも、次の項目を一緒に確認してください。</p>
+<div class="tool"><h3>募集開始前のチェックリスト</h3><div class="tags web"><small id="count" aria-live="polite">0 / 5</small><button id="reset">チェックを外す</button></div></div>
+<div class="tasks"><label><input type="checkbox"><span>一般メンバーの #ようこそ での投稿可否が意図どおりで、管理・未承認の部屋は見えない。</span></label><label><input type="checkbox"><span>イベント名・開催日時・締切・定員が募集ページと一致している。</span></label><label><input type="checkbox"><span>集合場所などの限定案内が、公開する概要に混ざっていない。</span></label><label><input type="checkbox"><span>全体運営と各回の担当者が決まり、#質問 と #申請管理 の確認担当がいる。</span></label><label><input type="checkbox"><span>招待先は #ようこそ で、URLの期限と使用回数が募集方法に合っている。</span></label></div>
+<p class="fine web">チェックはこの画面だけで使えます。再読み込みするとリセットされます。</p>
+<h3>よくある困りごと</h3>
+<div class="question"><b>「/setup」が見つからない</b>管理者権限を確認し、提供者にサーバーとコマンドの登録状況を確認します。</div>
+<div class="question"><b>「運営に招待」が表示されない</b>受付中・受付終了で専用運営ロールがある回が対象です。「運営メンバー」で設定を確認します。</div>
+<div class="question" id="permissions"><b>「共通チャンネルの公開範囲が変更されています」と出る</b>表示された管理カテゴリーや管理チャンネルの @everyone、Bot、全体運営、追加ロールを確認します。個別に追加したメンバーは残せます。#ようこそ の初期設定との差だけでは停止しません。</div>
+<div class="question"><b>Discordが #ようこそ の操作を拒否した</b>Botがチャンネルを見て履歴を読み、メッセージと埋め込みを送信できるか確認します。一般メンバーに投稿権限を付ける必要はありません。</div>
+<div class="question"><b>承認・辞退が反映されない</b>「付与確認待ち」「解除確認待ち」なら、本人と回を照合し、管理者が専用ロールを付与・解除して「反映を確認」を押します。</div>
+<div class="question"><b>処理が途中で止まった</b>Botのロール順と権限を確認し「再試行」を押します。完全削除は対象を確認して「完全削除を続ける」を使います。</div>
+<div class="note"><b>管理記録を保つために</b><br>Botの投稿末尾の「EV1」、チャンネルのトピック、専用ロール名は状態の復元に使います。手動で削除・変更したり、他のイベントに流用したりしないでください。</div></div><footer><span>イベント受付Bot　/　運営マニュアル</span><a href="#home">目次へ戻る ↑</a><span>09　/　09</span></footer></section><p class="web fine"><a href="./">ホーム</a>　<a href="terms.html">利用規約</a>　<a href="privacy.html">プライバシーポリシー</a>　<a href="https://github.com/kei23jp/discord-event-bot/tree/main/worker">Workers版ソース</a></p></main><dialog id="zoom"><img alt=""><div class="tool"><strong></strong><button>閉じる</button></div></dialog>
 <script>
-const el = id => document.getElementById(id);
-const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
-const panels = Array.from(document.querySelectorAll('.panel'));
-let current = 0;
-function showStep(n, focus = false) {
-  current = n;
-  tabs.forEach((tab,i) => {
-    tab.setAttribute('aria-selected', String(n === i));
-    tab.tabIndex = n === i ? 0 : -1;
-    panels[i].hidden = n !== i;
-  });
-  el('back').disabled = n === 0;
-  el('pos').textContent = '0' + (n+1) + ' / 05';
-  el('next').firstElementChild.textContent = n === 4 ? '閲覧権限へ' : '次へ　' + tabs[n+1].lastChild.textContent;
-  if (focus) {
-    tabs[n].focus({preventScroll:true});
-    document.querySelector('.steps').scrollIntoView({block:'start'});
-  }
+const q=s=>document.querySelector(s), zoom=q('#zoom');
+q('#print').onclick=()=>window.print();
+for(const img of document.querySelectorAll('figure img')){
+ img.onclick=()=>{const big=zoom.querySelector('img');big.src=img.src;big.alt=img.alt;big.style.width=Math.min(740,img.naturalWidth*1.55)+'px';big.style.maxWidth='100%';zoom.querySelector('strong').textContent=img.alt;zoom.showModal()};
+ img.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();img.click()}}
 }
-tabs.forEach((t,i) => {
-  t.addEventListener('click', () => showStep(i));
-  t.addEventListener('keydown', e => {
-    const map = {ArrowLeft:(i+4)%5,ArrowRight:(i+1)%5,Home:0,End:4};
-    if (!(e.key in map)) return;
-    e.preventDefault();
-    showStep(map[e.key]);
-    tabs[current].focus();
-  });
-});
-document.querySelector('.steps').hidden = false;
-document.querySelector('.navEnd').hidden = false;
-showStep(0);
-el('back').onclick = () => showStep(Math.max(0,current-1),true);
-el('next').onclick = () => current < 4 ? showStep(current+1,true) : location.hash = 'access';
-const verdicts = {承認済み:'その回の参加者ロールが付きます。#お知らせ は閲覧のみ、#交流 は閲覧と投稿ができます。',保留:'専用チャンネルは非公開のままです。運営は後から承認または却下を選べます。',却下:'専用チャンネルは非公開のままです。同じ回への再申請はできません。'};
-const decisions = document.querySelectorAll('[data-verdict]');
-decisions.forEach(btn => btn.onclick = () => {
-  const value = btn.dataset.verdict;
-  decisions.forEach(other => other.setAttribute('aria-pressed',String(other === btn)));
-  el('state').textContent = value;
-  el('judgment').textContent = verdicts[value];
-});
-const caseButtons = Array.from(document.querySelectorAll('[data-case]'));
-const cases = [
-  [false,false,'まだどちらの参加者ロールも付きません。本人は「#ようこそ」の各投稿で「状況確認」を押せます。'],
-  [true,false,'Aの「#お知らせ」と「#交流」が開きます。Bは保留中で、Aの承認はBには引き継がれません。'],
-  [true,true,'両方の参加者ロールが付き、計4つの専用チャンネルが見えます。投稿先はカテゴリ名で見分けます。'],
-  [false,true,'Aの参加者ロールだけが外れます。Bの承認と専用チャンネルへのアクセスはそのままです。']
-];
-function renderCase(index){
-  const [a,b,message] = cases[index];
-  caseButtons.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)));
-  for (const [name,visible] of [['A',a],['B',b]]) {
-    const badge=el('visible'+name);
-    badge.textContent=name+(visible?'　閲覧可':'　非公開');
-    badge.classList.toggle('allowed',visible);
-  }
-  el('explainCase').textContent=message;
-}
-caseButtons.forEach((button,i)=>button.onclick=()=>renderCase(i));
-renderCase(0);
-document.querySelector('.choices').hidden=false;
-document.querySelector('.caseReport').hidden=false;
-document.querySelector('.scenario').classList.add('interactive');
-const checks = Array.from(document.querySelectorAll('input[type=checkbox]'));
-function count() {el('tally').textContent = checks.filter(c=>c.checked).length + ' / ' + checks.length + ' 項目を確認';}
-checks.forEach(c=>c.onchange=count);
-el('clear').onclick = () => { checks.forEach(c=>c.checked=false); count(); };
-count();
-el('copyBtn').onclick = async () => {
-  try {
-    await navigator.clipboard.writeText(el('sample').textContent);
-    el('copyMsg').textContent = 'コピーしました。【 】内を差し替えてください。';
-  } catch {
-    const selection = window.getSelection();
-    const range = document.createRange();
-    range.selectNodeContents(el('sample'));
-    selection.removeAllRanges();
-    selection.addRange(range);
-    el('copyMsg').textContent = '選択した案内文をコピーしてください。';
-  }
-};
-const questions = Array.from(document.querySelectorAll('#faq details'));
-const printableDetails = Array.from(document.querySelectorAll('details'));
-function expandText(){el('expand').textContent = questions.every(q=>q.open) ? 'すべて閉じる' : 'すべて開く';}
-el('expand').onclick = () => {
-  const value = !questions.every(q=>q.open);
-  questions.forEach(q=>q.open=value);
-  expandText();
-};
-questions.forEach(q=>q.addEventListener('toggle', expandText));
-let wasOpen;
-window.addEventListener('beforeprint', () => {
-  if (!wasOpen) wasOpen=printableDetails.map(q=>q.open);
-  printableDetails.forEach(q=>q.open=true);
-});
-window.addEventListener('afterprint', () => {
-  if(wasOpen) printableDetails.forEach((q,i)=>q.open=wasOpen[i]);
-  wasOpen=null;
-});
-el('printBtn').onclick = () => window.print();
-</script>
-</body>
-</html>
+zoom.querySelector('button').onclick=()=>zoom.close();zoom.onclick=e=>{if(e.target===zoom)zoom.close()};
+const tasks=Array.from(document.querySelectorAll('.tasks input'));
+function update(){q('#count').textContent=tasks.filter(x=>x.checked).length+' / '+tasks.length}
+tasks.forEach(t=>t.onchange=update);q('#reset').onclick=()=>{tasks.forEach(t=>t.checked=false);update()};update();
+q('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(q('#template').innerText);q('#copied').textContent='案内文をコピーしました。'}catch{const r=document.createRange();r.selectNodeContents(q('#template'));const s=getSelection();s.removeAllRanges();s.addRange(r);q('#copied').textContent='選択した文章をコピーしてください。'}};
+</script></body></html>

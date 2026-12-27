@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>イベント受付Bot｜Discordで参加申請と承認を管理</title>
+<meta name="description" content="Discordのイベント受付Bot。参加申請から主催者の承認、イベントごとの部屋と運営ロールの管理まで。画面写真付きの運営マニュアルを公開しています。">
 <link rel="icon" href="icon.png">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -12,16 +13,25 @@
 <main>
 <div class="hero">
 <img src="icon.png" alt="" width="180" height="180">
-<div><b>イベント受付Bot</b>
+<div><b>イベント受付Bot　/　Workers版</b>
 <h1>Discordで参加申請から<br>承認まで。</h1>
-<p>同じサーバーで複数のイベントを開催できます。承認された参加者には、その回のお知らせと交流チャンネルが開きます。</p>
-<a class="cta" href="guide.html">主催者向けガイドを読む →</a></div>
+<p>申請を承認すると、その回のお知らせ・交流・質問・ボイスチャンネルが開きます。複数のイベントを同じサーバーで運営できます。</p>
+<a class="cta" href="guide.html">画面写真付きの運営マニュアル →</a></div>
 </div>
+<h2>主催者の方へ</h2>
+<p>導入済みのサーバーでは、Discordだけで操作できます。主催者のPCでPythonを起動し続ける必要はありません。</p>
+<nav class="topics" aria-label="運営マニュアルの目次">
+<a href="guide.html#setup"><strong>導入と初期設定</strong><span>/setup と #ようこそ の公開範囲</span></a>
+<a href="guide.html#create"><strong>イベントを作る</strong><span>作成フォームと限定案内の使い分け</span></a>
+<a href="guide.html#staff"><strong>運営を分担する</strong><span>メンバーの個別追加とロールの違い</span></a>
+<a href="guide.html#review"><strong>参加申請を確認する</strong><span>名簿の照合と承認・保留・却下</span></a>
+</nav>
+<p class="hint"><strong>管理チャンネルを共有したいとき</strong><br>Discordの「権限」で担当者を個別に追加できます。Botでイベントを編集・削除したり、申請を承認したりできるのはサーバー管理者と全体運営です。<a href="guide.html#permissions">権限エラーの対処を見る →</a></p>
 <h2>参加する方へ</h2>
 <ol><li>主催者の招待リンクからDiscordサーバーに入ります。</li><li><strong>#ようこそ</strong> で希望のイベントを選び、募集時の登録名またはXのIDを入力して申請します。</li><li>「状況確認」で結果を確認します。主催者による承認後に、専用チャンネルを開けます。</li></ol>
 <aside><h2>申請内容を訂正・削除したいとき</h2><p>#ようこそ の「申請情報の取り扱いについて」を開き、「お問い合わせ」から主催者へお知らせください。</p></aside>
 <h2>利用にあたって</h2>
-<nav><a href="terms.html">利用規約を読む →</a><a href="privacy.html">情報の扱いと連絡先を確認する →</a></nav>
+<nav><a href="terms.html">利用規約を読む →</a><a href="privacy.html">情報の扱いと連絡先を確認する →</a><a href="https://github.com/kei23jp/discord-event-bot/tree/main/worker">自分でBotを運用する →</a></nav>
 </main>
 <footer><nav><a href="./">ホーム</a><a href="terms.html">利用規約</a><a href="privacy.html">プライバシーポリシー</a><a href="https://github.com/kei23jp/discord-event-bot">GitHub ↗</a></nav>提供者　kei23jp</footer>
 </body>

@@ -1,0 +1,39 @@
+{
+  "name": "your-event-worker",
+  "main": "src/index.mjs",
+  "compatibility_date": "2026-01-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "logpush": false,
+  "tail_consumers": [],
+  "observability": {
+    "enabled": false,
+    "logs": {"enabled": false, "invocation_logs": false, "persist": false},
+    "traces": {"enabled": false, "persist": false}
+  },
+  "vars": {
+    "APP_ID": "YOUR_APPLICATION_ID",
+    "GUILDS": "YOUR_GUILD_ID"
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "GUILD",
+        "class_name": "Guild"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "Guild"
+      ]
+    }
+  ],
+  "triggers": {
+    "crons": [
+      "*/10 * * * *"
+    ]
+  }
+}
