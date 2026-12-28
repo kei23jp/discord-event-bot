@@ -60,8 +60,10 @@ Discordで管理者が `/setup` →「公開受付を作成・再確認」を実
 自分のフォークと自分のWorkerだけを接続します。GitHub Actionsはコードの検証専用です。GitHubにCloudflareのアカウントID、Worker名、トークン、Discordの設定を登録する必要はありません。
 
 1. CloudflareのWorkers & Pagesで作成済みのWorkerを選び、Settings → Builds → Connect から自分のGitHubリポジトリだけを許可します。
-2. 下の値を設定し、プレビューと本番以外のブランチのビルドは無効にします。ビルド用トークンはCloudflare側で管理します。
-3. `main` に変更を反映し、Cloudflareでビルドの結果と稼働バージョンのコミットを確認します。
+2. 下の値を設定し、プレビューと本番以外のブランチのビルドは無効にします。設定を終えるまでプッシュを控えてください。
+3. Cloudflareの「アカウント API トークン」でカスタムポリシーを作成します。「指定された Workers」で自分のBot用Workerを1件だけ選び、Individual Workers の Editor のみを許可します。発行した値は対象Workerの「設定 → ビルド」で、暗号化したビルド用シークレットに登録します。Workerの実行時変数には入れません。
+4. Workers Buildsが自動作成したユーザー用トークンは、プロフィールの「API トークン」で対象を確認し、他用途と共有せず編集権限を外します。全Workerの編集権限を残すとビルド全体の権限を限定できません。配信処理は専用シークレットがない場合に停止します。
+5. `main` に変更を反映し、Cloudflareでビルドの結果と稼働バージョンのコミットを確認します。既存の自動配信環境を更新する場合も先に手順3と4を済ませてください。
 
 | ビルド項目 | 値 |
 | --- | --- |
@@ -70,10 +72,11 @@ Discordで管理者が `/setup` →「公開受付を作成・再確認」を実
 | ビルドコマンド | `npm ci --ignore-scripts --no-audit --no-fund` |
 | デプロイコマンド | `npm run deploy` |
 | ビルド変数 | `DEPLOY_WORKER_NAME` に自分のWorker名を設定 |
+| ビルド用シークレット | `DEPLOY_WORKER_TOKEN` に対象Worker専用のアカウントAPIトークンを設定 |
 | Node.js | `worker/.node-version` で指定 |
 
 GitHub Actionsはプルリクエストと `main` の更新でテストとビルド検証を行います。Cloudflareは同じコミットを独立にテストし、成功したときだけWranglerを実行します。テスト失敗時や配信先の不一致時は、そのビルドから配信しません。GitHub側の結果を待つ方式ではありません。信頼できる変更だけを `main` に取り込んでください。
 
 自動配信は既存の実行時変数とシークレットを維持します。初回の設定と本番の変更は自分のCloudflare側で管理してください。設定変更後に古いローカル設定で手動配信すると値が戻ることがあります。複数サーバーに広げる場合は各サーバーにBotと管理者用コマンドを登録し、実行時の `GUILDS` に許可するIDだけをカンマ区切りで指定します。
 
-[Workers Buildsの設定](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/) · [Discordの署名確認](https://docs.discord.com/developers/interactions/overview) · [MITライセンス](../LICENSE)
+[Workerごとの権限](https://developers.cloudflare.com/workers/authorization/) · [Workers Buildsの設定](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/) · [Discordの署名確認](https://docs.discord.com/developers/interactions/overview) · [MITライセンス](../LICENSE)

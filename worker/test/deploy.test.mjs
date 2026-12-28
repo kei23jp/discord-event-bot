@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {deployArgs} from '../scripts/deploy.mjs'
+import {deployArgs,deployEnv} from '../scripts/deploy.mjs'
 
 const cfg=JSON.parse(readFileSync(new URL('../wrangler.json',import.meta.url),'utf8'))
 const ci={WORKERS_CI:'1',WORKERS_CI_BRANCH:'main',WORKERS_CI_COMMIT_SHA:'a'.repeat(40),
@@ -20,6 +20,20 @@ test('deployment keeps remote variables, never passes runtime credentials, and r
   assert.deepEqual(deployArgs({...ci,WRANGLER_CI_OVERRIDE_NAME:undefined},cfg),args)
   for(const diff of [{keep_vars:false},{vars:{}},{env:{}},{account_id:'test'},{name:'test'},{routes:[]}])
     assert.throws(()=>deployArgs(ci,{...cfg,...diff}))
+})
+test('Wrangler gets only the separate deploy credential and fails closed without it',()=>{
+  const env={...ci,PATH:'/usr/bin',CLOUDFLARE_ACCOUNT_ID:'test-account',CLOUDFLARE_API_TOKEN:'runner',
+    CLOUDFLARE_API_KEY:'global',CF_API_TOKEN:'legacy',CLOUDFLARE_EMAIL:'unused',DISCORD_TOKEN:'bot',
+    DEPLOY_WORKER_TOKEN:'dedicated'}
+  const child=deployEnv(env)
+  assert.equal(child.CLOUDFLARE_API_TOKEN,'dedicated')
+  assert.equal(child.CLOUDFLARE_ACCOUNT_ID,'test-account')
+  for(const key of ['DEPLOY_WORKER_TOKEN','CLOUDFLARE_API_KEY','CF_API_TOKEN','CLOUDFLARE_EMAIL','DISCORD_TOKEN'])
+    assert.ok(!(key in child))
+  for(const value of [undefined,'  ','runner','bad value'])
+    assert.throws(()=>deployEnv({...env,DEPLOY_WORKER_TOKEN:value}),/Worker-scoped/)
+  assert.throws(()=>deployEnv({...env,CLOUDFLARE_ACCOUNT_ID:''}),/Worker-scoped/)
+  assert.ok(!deployArgs(env,cfg).includes('dedicated'))
 })
 test('deployment is gated by the full local test suite',()=>{
   const pkg=JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8'))

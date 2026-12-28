@@ -1,4 +1,5 @@
 import {check} from './api.mjs'
+import {plain} from './text.mjs'
 import {purge} from './purge.mjs'
 import {Space} from './space.mjs'
 import {applicant,now,fmt,btn,rows,reply,fields,details,parseDate,preview,decode,review,statuses,accepting} from './ui.mjs'
@@ -184,7 +185,8 @@ export async function operate(api,j) {
       if(recent.length<100) break
       after=recent[0].id
     }
-    await api.post(s.review,{embeds:[{title:'お問い合わせ',description:'<@'+j.uid+'>\n'+f.text}]})
+    await api.post(s.review,{embeds:[{title:'お問い合わせ',description:'<@'+j.uid+'>\n'+plain(f.text),
+      footer:{text:'送信者が入力した内容です。リンク先は運営が確認したものではありません。'}}]})
     return reply('運営に送信しました。')
   }
   if(op==='draft') {

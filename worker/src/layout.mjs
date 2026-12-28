@@ -1,4 +1,5 @@
 import {check} from './api.mjs'
+import {checkText} from './text.mjs'
 
 export const modes={
   chat:'テキスト・参加者も投稿可', info:'テキスト・参加者は閲覧のみ',
@@ -27,7 +28,9 @@ export function extrasFor(input) {
   const used=new Set(reserved)
   return input.map(([raw,mode])=>{
     check(Object.hasOwn(modes,mode),'チャンネルの権限を選択してください。')
+    checkText(raw,'チャンネル名')
     const name=raw.normalize('NFKC').trim().replace(/^#/,'').toLowerCase().replace(/\s+/gu,'-')
+    check(/[\p{L}\p{N}]/u.test(name),'チャンネル名には文字または数字を1つ以上含めてください。')
     check(/^[\p{L}\p{M}\p{N}ー_-]{1,24}$/u.test(name)&&name.length<=24 && !used.has(name),
       'チャンネル名は24文字以内の文字・数字・ハイフン・下線で、既存名と重複しないようにしてください。')
     used.add(name)

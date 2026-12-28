@@ -1,4 +1,5 @@
 import {check,silent} from './api.mjs'
+import {checkText,plain} from './text.mjs'
 import {layoutText,channelForm,teamForm,extrasFor,teamFor,eventRef,canInviteStaff,staffInviteForm} from './layout.mjs'
 export const now=()=>Math.floor(Date.now()/1000)
 export const statuses={pending:'承認待ち',held:'保留',approved:'承認済み',rejected:'却下',cancelled:'辞退',revoked:'承認取消',granting:'付与確認待ち',removing:'解除確認待ち'}
@@ -15,7 +16,11 @@ export function parseDate(v) {
 export function details(f) {
   const {name,date,summary,link='',privateInfo=''}=f
   check(name && name.length<=70 && summary && summary.length<=1200 && privateInfo.length<=1200,'イベント名と概要を入力してください。')
+  checkText(name,'イベント名')
+  checkText(summary,'概要',{multiline:true})
+  if(privateInfo) checkText(privateInfo,'限定案内',{multiline:true})
   if(link) {
+    checkText(link,'募集ページのURL')
     check(/^https:\/\/[^\\<>\s]+$/.test(link) && link.length<=400 && URL.canParse(link) && !new URL(link).username && !new URL(link).password,'募集ページには有効な HTTPS URL を入力してください。')
   }
   return {name,date:parseDate(date),summary,link,privateInfo}
@@ -29,7 +34,13 @@ export function rows(...buttons) {
 export const reply=(content,components=[],embeds=[])=>({content,components,embeds,flags:64,allowed_mentions:silent})
 export const fields=job=>Object.fromEntries(job.fields.map(row=>{
   const c=row.component || row.components[0]
-  return [c.custom_id,c.values ?? (c.value||'').trim()]
+  if(c.values!=null) return [c.custom_id,c.values]
+  const text=(c.value||'').replace(/\r\n?/g,'\n')
+  // The deletion confirmation must match even a legacy event name.
+  if(c.custom_id!=='confirm' && (text.trim() || text.includes('\uFEFF')))
+    checkText(text,({name:'名前',text:'お問い合わせ',note:'備考',summary:'概要',privateInfo:'限定案内',names:'チャンネル名'})[c.custom_id]||'入力欄',
+      {multiline:['note','text','summary','privateInfo','names'].includes(c.custom_id)})
+  return [c.custom_id,text.trim()]
 }))
 const modal=(title,custom_id,inputs)=>({type:9,data:{title,custom_id,components:inputs.map(
   ([id,label,max,value='',required=true,long=false,description])=>({type:18,label,description,component:{type:4,custom_id:id,
@@ -47,8 +58,17 @@ export function adminEmbed(e,kind='event') {
   const {name,summary,link,privateInfo,embed,id,...meta}=e
   const fs=[field('開催（日本時間）',fmt(e.date))]
   if(link) fs.push(field('募集ページ',link))
-  if(privateInfo) fs.push(field('限定案内',privateInfo.slice(0,1000)))
-  if(privateInfo?.length>1000) fs.push(field('限定案内（続き）',privateInfo.slice(1000)))
+  if(privateInfo) {
+    let cut=1000
+    // Keep both fields valid UTF-16 and avoid Discord trimming a boundary newline.
+    if(privateInfo.length>cut) {
+      const safe=i=>!/\s/u.test(privateInfo[i-1]+privateInfo[i]) && !/[\uDC00-\uDFFF]/.test(privateInfo[i])
+      while(cut>Math.max(1,privateInfo.length-1024) && !safe(cut)) cut--
+      if(!safe(cut)) cut=/[\uDC00-\uDFFF]/.test(privateInfo[1000])?999:1000
+    }
+    fs.push(field('限定案内',privateInfo.slice(0,cut)))
+    if(privateInfo.length>cut) fs.push(field('限定案内（続き）',privateInfo.slice(cut)))
+  }
   if(e.layout) fs.push(field('チャンネル構成',layoutText(e)))
   if(kind==='event') fs.push(field('受付設定',phases[e.phase]+'　定員 '+(e.capacity||'なし')+'　締切 '+(e.deadline?fmt(e.deadline):'なし')+'　前日通知 '+(e.reminder?'あり':'なし')))
   return {title:name,description:summary,color:0x4958ce,fields:fs,footer:footer({...meta,kind})}
@@ -163,7 +183,6 @@ export function entry(e) {
     components:rows(btn('参加申請','apply:'+ref,1,!accepting(e)),btn('状況確認','status:'+ref),
       btn('キャンセル','cancel:'+ref,4,['archiving','archived'].includes(e.phase)))}
 }
-const plain=s=>s.replace(/([\\*_[\]~|>#$@])/g,'\\$1')
 export function review(e,a) {
   const {id,embed,name,note,...meta}=a
   const fs=[field('ツイプラ登録名・X ID',plain(name)),field('状態',statuses[a.state])]

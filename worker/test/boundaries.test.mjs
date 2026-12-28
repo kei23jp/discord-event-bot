@@ -336,27 +336,54 @@ test('application, contact and limit forms reject out-of-range or ambiguous numb
   assert.equal(m.note.length,500)
 })
 
-test('diagnostic: display fidelity and contact privacy before Discord rendering',async t=>{
+test('invisible names and direction controls cannot enter new forms',async t=>{
+  const {guild}=fixture(t),a=await guild(A),x=await a.event()
+  for(const name of ['\u200b','\u0301','\u3164','\u2800','名\u200b前','\u202E確認\u202C','春\n秋','\u2066名前','名\0前','\u200D','\uFEFF名前','\uD800']) {
+    await unchanged(a,()=>a.apply(x,{name}))
+    await unchanged(a,()=>a.manage('draft',{fields:fields({...data,name})}))
+  }
+  for(const text of ['\u202E備考','\u2069確認','\u0301','\u200B','a\u200Db','\uFEFF']) {
+    await unchanged(a,()=>a.apply(x,{name:'参加者',note:text}))
+    await unchanged(a,()=>a.user('send',{fields:fields({text})}))
+    for(const key of ['summary','privateInfo'])assert.throws(()=>details({...data,[key]:text}),Notice)
+  }
+  assert.throws(()=>details({...data,link:'https://example.invalid/案\u202E内'}),Notice)
+})
+
+test('legitimate emoji, Japanese variants and accents survive application and approval',async t=>{
+  const {guild}=fixture(t),a=await guild(A),x=await a.event()
+  const name='吉\u{E0100}田 👩🏽‍💻 👨‍👩‍👧‍👦 e\u0301 ❤\uFE0F'
+  const note='1行目\n2行目 '+String.fromCharCode(96)+'確認'
+  const response=await a.apply(x,{name,note:note.replace('\n','\r\n')})
+  noMentions(response)
+  const [m]=await a.requests(x)
+  assert.deepEqual([m.uid,m.name,m.note,m.state],[guest,name,note,'pending'])
+  assert.ok(m.embed.fields.find(f=>f.name==='備考').value.includes('\\'+String.fromCharCode(96)))
+  await a.judge(x,m)
+  const [approved]=await a.requests(x)
+  assert.deepEqual([approved.name,approved.note,approved.state],[name,note,'approved'])
+})
+
+test('inquiries escape masked links and remain in review only',async t=>{
   const {guild}=fixture(t),a=await guild(A),x=await a.event()
   const link='[参考](https://example.invalid/guide)'
   await a.user('send',{fields:fields({text:link})})
-  const seen=a.db.messages.filter(m=>frozen(m).includes(link))
-  assert.ok(seen.length>0 && seen.every(m=>m.channel_id===a.s.review))
-  t.diagnostic('audit: contact keeps Markdown link syntax = '+seen[0].embeds[0].description.includes(link))
-  const name='\u200b',note='\u202e確認\u202c `文字`'
-  const response=await a.apply(x,{name,note})
-  noMentions(response)
-  const [m]=await a.requests(x)
-  t.diagnostic('audit: invisible name accepted = '+(m.name===name)+'; bidi and backticks preserved = '+(m.note===note))
-  assert.equal(m.uid,guest)
-  assert.equal(m.state,'pending')
+  const seen=a.db.messages.filter(m=>frozen(m).includes('example.invalid/guide'))
+  assert.deepEqual(seen.map(m=>m.channel_id),[a.s.review])
+  assert.equal(seen[0].embeds[0].description,'<@'+guest+'>\n\\[参考\\](https://example.invalid/guide)')
+  assert.match(seen[0].embeds[0].footer.text,/送信者/)
   assert.deepEqual(a.db.grants,[])
+})
+
+test('private guidance keeps newlines and complete emoji across field splits',()=>{
+  const x=details(data)
   const spaced='日'.repeat(1000)+'\n続き'
   const trimmed=adminEmbed({...x,privateInfo:spaced})
   trimmed.fields.forEach(f=>{f.value=f.value.trim()})
-  t.diagnostic('audit: boundary newline lost under field trimming = '+(decode(trimmed).privateInfo!==spaced))
+  assert.equal(decode(trimmed).privateInfo,spaced)
   const card=adminEmbed({...x,privateInfo:'日'.repeat(999)+'🌸続き'})
-  t.diagnostic('audit: ill-formed UTF-16 fields at split = '+card.fields.filter(f=>!f.value.isWellFormed()).length)
+  assert.ok(card.fields.every(f=>f.value.isWellFormed() && f.value.length<=1024))
+  assert.equal(decode(card).privateInfo,'日'.repeat(999)+'🌸続き')
 })
 
 test('diagnostic: scope of manual role overrides in the same server',async t=>{
@@ -413,7 +440,6 @@ test('diagnostic: maximum layout, team, message sizes and Unicode labels',async 
   assert.ok(embed.fields.every(f=>f.value.length<=1024))
   const selected=immediate({type:3,application_id:app,member:{permissions:'8'},message:a.message(x.entry),data:{custom_id:'apply:'+ref(x)}})
   assert.equal(selected.data.custom_id,'submit:'+ref(x)+':'+x.entry)
-  let acceptsMark=false
-  try { acceptsMark=!!extrasFor([['\u0301','chat']]).length }catch(err){assert.ok(err instanceof Notice)}
-  t.diagnostic('audit: mark-only room label accepted = '+acceptsMark)
+  for(const label of ['\u0301','\u3164','__','\u2800','\u202E会場'])
+    assert.throws(()=>extrasFor([[label,'chat']]),Notice)
 })
