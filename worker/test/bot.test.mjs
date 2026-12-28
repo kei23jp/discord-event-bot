@@ -794,8 +794,8 @@ test('signed jobs run only on first Discord acknowledgement and never retain use
     token:'temporary-interaction',data:{custom_id:'send',components:input({text:'private-note'})}}
   const body=JSON.stringify(payload),ts=String(now())
   const sig=Buffer.from(await crypto.subtle.sign('Ed25519',keys.privateKey,new TextEncoder().encode(ts+body))).toString('hex')
-  const submit=()=>worker.fetch(new Request('https://example.org/interactions',{method:'POST',headers:{
-    'X-Signature-Ed25519':sig,'X-Signature-Timestamp':ts},body}),env,ctx)
+  const submit=(runtime=env)=>worker.fetch(new Request('https://example.org/interactions',{method:'POST',headers:{
+    'X-Signature-Ed25519':sig,'X-Signature-Timestamp':ts},body}),runtime,ctx)
   const calls=[]
   t.mock.method(globalThis,'fetch',async (url,options)=>{
     calls.push({url,options})
@@ -806,6 +806,16 @@ test('signed jobs run only on first Discord acknowledgement and never retain use
     }
     if(url.endsWith('/messages/@original')) {replies++;return Response.json({})}
     return Response.json({code:50013},{status:403})
+  })
+  await t.test('missing or mismatched deployment settings block even a valid signed action',async()=>{
+    for(const change of [{APP_ID:undefined},{APP_ID:'201'},{GUILDS:undefined},{GUILDS:'100000000000000002'},{DISCORD_TOKEN:''}]){
+      const result=await (await submit({...env,...change})).json()
+      assert.equal(result.type,4)
+      assert.match(result.data.content,/このサーバーでは現在受付を利用できません/)
+    }
+    assert.equal(calls.length,0)
+    assert.equal(jobs.length,0)
+    assert.equal(dispatches,0)
   })
   const first=await submit()
   assert.equal(first.status,202)
