@@ -833,7 +833,7 @@ test('no Worker storage, cache writes, or diagnostic logging in runtime modules'
     const code=await fs.readFile(new URL(name,root),'utf8')
     assert.doesNotMatch(code,/\.storage\b|\bcaches\s*\.|console\s*\.|\.writeDataPoint\s*\(|\.put\s*\(/,name)
   }
-  const conf=JSON.parse(await fs.readFile(new URL('../wrangler.example.json',import.meta.url),'utf8'))
+  const conf=JSON.parse(await fs.readFile(new URL('../wrangler.json',import.meta.url),'utf8'))
   assert.equal(conf.logpush,false)
   assert.deepEqual(conf.tail_consumers,[])
   assert.equal(conf.observability.enabled,false)

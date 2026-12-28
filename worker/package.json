@@ -1,0 +1,14 @@
+{
+  "name": "discord-event-reception",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test test/bot.test.mjs test/boundaries.test.mjs test/deploy.test.mjs",
+    "init:config": "node scripts/init-config.mjs",
+    "deploy": "npm test && node scripts/deploy.mjs",
+    "check:bundle": "wrangler deploy --config wrangler.json --name example-event-bot --dry-run"
+  },
+  "devDependencies": { "wrangler": "4.157.0" }
+}

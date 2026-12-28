@@ -1,5 +1,5 @@
 {
-  "name": "your-event-worker",
+  "keep_vars": true,
   "main": "src/index.mjs",
   "compatibility_date": "2026-01-01",
   "workers_dev": true,
@@ -10,10 +10,6 @@
     "enabled": false,
     "logs": {"enabled": false, "invocation_logs": false, "persist": false},
     "traces": {"enabled": false, "persist": false}
-  },
-  "vars": {
-    "APP_ID": "YOUR_APPLICATION_ID",
-    "GUILDS": "YOUR_GUILD_ID"
   },
   "durable_objects": {
     "bindings": [

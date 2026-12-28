@@ -2,7 +2,7 @@ import { Api, operate, sweep, Notice, immediate, reply } from './bot.mjs'
 
 const hex = (s,n) => typeof s === 'string' && s.length === n*2 && /^[0-9a-f]+$/i.test(s)
   ? Uint8Array.from(s.match(/../g), x => parseInt(x,16)) : null
-const guilds = env => [...new Set(env.GUILDS.split(',').map(s => s.trim()).filter(s=>/^\d{17,20}$/.test(s)))]
+const guilds = env => [...new Set((env.GUILDS || '').split(',').map(s => s.trim()).filter(s=>/^\d{17,20}$/.test(s)))]
 const target = (env,id) => env.GUILD.get(env.GUILD.idFromName(id))
 
 // The callback can only be accepted once by Discord. Never start a mutation
