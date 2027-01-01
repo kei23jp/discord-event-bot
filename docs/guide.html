@@ -23,7 +23,7 @@ table{width:100%;border-collapse:collapse;text-align:left;margin:12px 0 18px;fon
 <div class="route"><a href="#setup">初期設定</a><span>›</span><a href="#create">作成</a><span>›</span><a href="#rooms">公開</a><span>›</span><a href="#invite">募集</a><span>›</span><a href="#review">承認</a></div>
 <p>参加者には <b>#ようこそ</b> で希望の回に申請してもらいます。運営が <b>#申請管理</b> で承認すると、その回のチャンネルが開きます。</p>
 <h3>目的から探す</h3><div class="toc"><a href="#setup"><em>02</em><div>導入と初期設定<small>最初の /setup と公開範囲</small></div><i>›</i></a><a href="#create"><em>03</em><div>イベント作成<small>フォームの入力例</small></div><i>›</i></a><a href="#rooms"><em>04</em><div>部屋の追加と公開<small>プレビューとテストの違い</small></div><i>›</i></a><a href="#staff"><em>05</em><div>運営に招待<small>担当者の追加・解除と権限</small></div><i>›</i></a><a href="#invite"><em>06</em><div>募集と招待URL<small>定員・締切・案内文の例</small></div><i>›</i></a><a href="#review"><em>07</em><div>申請と承認<small>名簿の照合、保留、辞退</small></div><i>›</i></a><a href="#close"><em>08</em><div>複数開催と終了処理<small>アーカイブと完全削除</small></div><i>›</i></a><a href="#help"><em>09</em><div>チェックと復旧<small>募集前の点検とエラー対応</small></div><i>›</i></a></div>
-<div class="note"><b>イベント当日の担当者へ</b><br>担当者の追加は5ページ、受付の判断は7ページ、終了時の処理は8ページを参照してください。イベント別の担当者は、申請の承認を全体運営に依頼します。</div>
+<div class="note"><b>イベント当日の担当者へ</b><br>担当者の追加は5ページ、受付の判断は7ページ、終了時の処理は8ページを参照してください。新しい回の担当者は、【運営】カテゴリーでその回の申請を審査できます。</div>
 <p class="fine">画面はパソコンのDiscordから必要な箇所を抜粋しました。画面内の「test4」は撮影用のイベント名です。<span class="web">画面写真を選ぶと拡大できます。</span></p></div><footer><span>イベント受付Bot　/　運営マニュアル</span><span>01　/　09</span></footer></section>
 <section id="setup"><div class="line"><span>EVENT RECEPTION　/　導入と初期設定</span><span>サーバー管理者</span></div><div class="content"><h2>Botを導入し、受付を開く</h2><p class="lead">サーバー管理者が初回に行います。設定済みなら、次のページから始めてください。</p>
 <div class="cols wide"><div><ol>
@@ -35,7 +35,7 @@ table{width:100%;border-collapse:collapse;text-align:left;margin:12px 0 18px;fon
 <table><thead><tr><th>チャンネル</th><th>誰が何に使うか</th></tr></thead><tbody>
 <tr><td>#ようこそ</td><td>募集を読み、ボタンで申請する。初期設定では一般メンバーは閲覧のみ。</td></tr>
 <tr><td>#イベント管理</td><td>管理者と全体運営がイベントを作成し、公開や運営招待を行う。</td></tr>
-<tr><td>#申請管理</td><td>管理者と全体運営が参加申請を審査し、問い合わせを確認する。</td></tr>
+<tr><td>#申請管理</td><td>共通の問い合わせと、従来の構成で作成した回の申請を確認する。</td></tr>
 <tr><td>#操作履歴</td><td>管理者と全体運営が、申請やロール変更などの経緯を確認する。</td></tr></tbody></table>
 <div class="note"><b>一般メンバーからの見え方を確認</b><br>「ロールとしてサーバーを表示」で @everyone の見え方を確認します。他の部屋は自動で非公開になりません。#ようこそ の閲覧・投稿はDiscordで変更でき、<code>/setup</code> を再実行しても設定が残ります。</div>
 <p class="fine">管理者はBotのロールを専用ロールより上に配置します。Bot自体への管理者権限は不要です。全体運営を任せる手順は <a href="#staff">5ページ</a> にあります。</p></div><footer><span>イベント受付Bot　/　運営マニュアル</span><a href="#home">目次へ戻る ↑</a><span>02　/　09</span></footer></section>
@@ -52,7 +52,7 @@ table{width:100%;border-collapse:collapse;text-align:left;margin:12px 0 18px;fon
 </ol></div></div>
 <div class="note"><b>「公開する概要」と「限定案内」の違い</b><br>概要は #ようこそ で公開されます。限定案内は運営側の管理カードと専用の #お知らせ に表示されます。住所や電話番号など、個人の連絡先は記載しないでください。</div></div><footer><span>イベント受付Bot　/　運営マニュアル</span><a href="#home">目次へ戻る ↑</a><span>03　/　09</span></footer></section>
 <section id="rooms"><div class="line"><span>EVENT RECEPTION　/　部屋の追加と公開</span><span>全体運営</span></div><div class="content"><h2>チャンネルを選び、公開する</h2><p class="lead">追加したい部屋と担当者は、公開する前にプレビューで指定します。</p>
-<div class="cols wide center"><div><h3>標準で作成される6部屋</h3><p>テキストは <b>#お知らせ・#交流・#質問・#運営</b> の4つ、ボイスチャンネル（VC）は <b>一般・運営用</b> の2つです。</p><p>この構成だけでよければ、追加の設定は不要です。</p></div><figure><img src="images/preview.png" alt="作成者だけに表示されるプレビューの操作欄" tabindex="0" role="button" aria-label="作成者だけに表示されるプレビューの操作欄を拡大"><figcaption><b>図 05</b>作成者だけに表示されるプレビューの操作欄</figcaption></figure></div>
+<div class="cols wide center"><div><h3>標準の2カテゴリーと8部屋</h3><p><b>【一般】</b> 承認された参加者と運営用。#お知らせ、#交流、#質問、一般VCが入ります。</p><p><b>【運営】</b> 担当運営と管理者・全体運営用。#運営、#申請管理、#操作履歴、運営用VCが入ります。</p><p>運営用のテキスト3室は同じ権限です。お知らせやVCには固有の権限があるため、一括同期は避けてください。</p></div><figure><img src="images/preview.png" alt="作成者だけに表示されるプレビューの操作欄" tabindex="0" role="button" aria-label="作成者だけに表示されるプレビューの操作欄を拡大"><figcaption><b>図 05</b>作成者だけに表示されるプレビューの操作欄</figcaption></figure></div>
 <h3>必要な部屋だけ追加する</h3>
 <div class="cols"><div><figure><img src="images/layout.png" alt="名称を1行ずつ入力し、初期権限を選択" tabindex="0" role="button" aria-label="名称を1行ずつ入力し、初期権限を選択を拡大"><figcaption><b>図 06</b>名称を1行ずつ入力し、初期権限を選択</figcaption></figure></div><div><ol>
 <li><b>「チャンネルを追加」を押す</b>例として「持ち物」「会場案内」を1行ずつ入力します。追加は合計8件、名前は各24文字までです。</li>
@@ -64,7 +64,7 @@ table{width:100%;border-collapse:collapse;text-align:left;margin:12px 0 18px;fon
 <table><tr><td>この内容で公開</td><td>#ようこそ に募集カードが出ます。続けて <a href="#invite">定員・締切・通知</a> を設定します。</td></tr>
 <tr><td>運営限定でテスト</td><td>#イベント管理 にだけ申請カードが出ます。テストでも専用の部屋とロールが実際に作成され、指定した追加運営に権限が付きます。</td></tr></table>
 <p class="fine">作成が「準備中」で止まったら、同じカードの「再試行」を押します。新しい回を作り直すと重複するため、先に管理カードを確認してください。</p></div><footer><span>イベント受付Bot　/　運営マニュアル</span><a href="#home">目次へ戻る ↑</a><span>04　/　09</span></footer></section>
-<section id="staff"><div class="line"><span>EVENT RECEPTION　/　運営に招待</span><span>運営の分担</span></div><div class="content"><h2>その回の運営にメンバーを招待する</h2><p class="lead">当日の連絡や質問対応を頼む人には、担当するイベントの運営ロールを付けます。</p>
+<section id="staff"><div class="line"><span>EVENT RECEPTION　/　運営に招待</span><span>運営の分担</span></div><div class="content"><h2>その回の運営にメンバーを招待する</h2><p class="lead">運営ロールを付けると、担当する回の過去の申請・備考・履歴も閲覧できます。審査を任せる人だけを選びます。</p>
 <div class="cols wide"><div><ol>
 <li><b>対象イベントの管理カードを探す</b>管理者か全体運営が <kbd>#イベント管理</kbd> でイベント名と日時を確認します。</li>
 <li><b>「運営に招待」を押す</b>サーバー内のメンバーを選びます。未参加の人には先にサーバーへ入ってもらいます。</li>
@@ -73,9 +73,10 @@ table{width:100%;border-collapse:collapse;text-align:left;margin:12px 0 18px;fon
 <div class="note"><b>追加と解除を使い分ける</b><br>既存の担当者を含めて合計5人まで招待できます。担当者を外すときは「運営メンバー」で<b>残す人だけ</b>を選びます。空欄で送るとBotで指定した全員が外れます。</div>
 <h3>どのロールを付けるか</h3>
 <table class="matrix"><thead><tr><th>担当する操作</th><th>全体運営</th><th>その回の運営</th><th>参加者</th></tr></thead><tbody>
-<tr><td>Botでの編集・承認・削除</td><td>可能</td><td>不可</td><td>不可</td></tr>
+<tr><td>イベントの編集・削除</td><td>可能</td><td>不可</td><td>不可</td></tr>
 <tr><td>#お知らせ</td><td>投稿可</td><td>投稿可</td><td>閲覧のみ</td></tr>
 <tr><td>#交流・#質問・一般VC</td><td>利用可</td><td>利用可</td><td>利用可</td></tr>
+<tr><td>申請の審査・操作履歴の閲覧</td><td>全イベント</td><td>担当の回のみ（新構成）</td><td>不可</td></tr>
 <tr><td>#運営・運営用VC</td><td>利用可</td><td>利用可</td><td>非表示</td></tr>
 <tr><td>他の回の運営用チャンネル</td><td>利用可</td><td>非表示</td><td>非表示</td></tr></tbody></table>
 <p id="sharing"><b>共通チャンネルだけを共有する</b>　チャンネルの「権限」で担当者を個別に追加します。Botの管理権限は付きません。カテゴリーで追加すると同期先の申請や備考も見える場合があります。</p>
@@ -93,12 +94,12 @@ table{width:100%;border-collapse:collapse;text-align:left;margin:12px 0 18px;fon
 <div class="tool"><h3>募集ページ用の案内文</h3><button id="copy">案内文をコピー</button></div>
 <blockquote id="template">【イベント名】の参加者は、こちらの招待URLからDiscordにお入りください。<br>【招待URL】<br>#ようこそ で該当回の「参加申請」を押し、ツイプラの登録名またはXのIDを入力してください。承認後、専用チャンネルが表示されます。</blockquote>
 <p class="fine">【イベント名】と【招待URL】を実際の内容に置き換えます。<span id="copied" aria-live="polite"></span></p></div><footer><span>イベント受付Bot　/　運営マニュアル</span><a href="#home">目次へ戻る ↑</a><span>06　/　09</span></footer></section>
-<section id="review"><div class="line"><span>EVENT RECEPTION　/　申請と承認</span><span>参加者・全体運営</span></div><div class="content"><h2>参加申請を確認し、承認する</h2><p class="lead">申請は #申請管理 に届きます。イベント名と申請者の組み合わせを確認してから操作します。</p>
+<section id="review"><div class="line"><span>EVENT RECEPTION　/　申請と承認</span><span>参加者・運営</span></div><div class="content"><h2>参加申請を確認し、承認する</h2><p class="lead">【運営】イベント名 → #申請管理 を開きます。管理カードからも移動できます。専用の #申請管理 がない従来の回は、管理者・全体運営が共通の #申請管理 で対応します。</p>
 <div class="cols center"><div><h3>参加者が行うこと</h3>
 <p><kbd>#ようこそ</kbd> で参加する回の「参加申請」を押し、募集時と同じ登録名かXのIDを送信します。備考は任意です。</p>
 <div style="margin:14px 0"><figure><img src="images/lobby.png" alt="参加者が使う3つのボタン" tabindex="0" role="button" aria-label="参加者が使う3つのボタンを拡大"><figcaption><b>図 10</b>参加者が使う3つのボタン</figcaption></figure></div></div><figure><img src="images/apply.png" alt="登録名と備考。個人の連絡先は不要" tabindex="0" role="button" aria-label="登録名と備考。個人の連絡先は不要を拡大"><figcaption><b>図 11</b>登録名と備考。個人の連絡先は不要</figcaption></figure></div>
 <h3>運営が行うこと</h3>
-<p>管理者か全体運営が、対象の回とカード上部のDiscordユーザー・数字のIDを確認します。登録名や備考は自己申告です。判断に迷ったら保留し、募集元で照合してください。</p>
+<p>対象の回とカード上部のDiscordユーザー・数字のIDを確認します。登録名や備考は自己申告です。判断に迷ったら保留し、募集元で照合してください。</p>
 <div class="sample" style="margin-top:13px"><p style="margin:0"><b>照合例</b>　午前の名簿にいる「そら」さんが午後の回に申請したら、いったん<b>保留</b>にします。希望の回を確認し、間違いなら本人に正しい回で申請してもらいます。</p></div>
 <table><tr><td>承認</td><td>その回の参加ロールを付与。本人の画面に専用チャンネルが表示されます。</td></tr>
 <tr><td>保留</td><td>確認が済むまで権限を付けずに待ちます。後で承認・却下を選べます。</td></tr>
@@ -119,7 +120,7 @@ table{width:100%;border-collapse:collapse;text-align:left;margin:12px 0 18px;fon
 <tr><td>受付終了</td><td>新規申請を止めます。承認済みの人はそのまま利用できます。締切を過ぎている場合は、期限を更新してから「受付再開」を押します。</td></tr>
 <tr><td>アーカイブ<img src="images/archive.png" alt="アーカイブを確定" class="mini"></td><td>確認後、専用の部屋を管理者・全体運営限定に戻し、参加者とBotで指定した運営のロールを順次解除します。部屋・投稿・専用ロール自体・申請記録は残ります。Botからの再開はできません。</td></tr>
 <tr><td>完全削除</td><td>専用チャンネル内の全投稿、カテゴリー、専用ロール、募集・申請・管理カードを削除します。受付中・受付終了・アーカイブ済みの回で使用できます。</td></tr></tbody></table>
-<div class="warn"><b>完全削除は取り消せません。</b><br>対象のイベント名と12桁の識別子を入力して送信します。資料を残す場合は先に保存してください。別の回、共通チャンネル、操作履歴、問い合わせ、招待URLは残ります。操作履歴にはDiscord IDなどが含まれる場合があります。</div></div><footer><span>イベント受付Bot　/　運営マニュアル</span><a href="#home">目次へ戻る ↑</a><span>08　/　09</span></footer></section>
+<div class="warn"><b>完全削除は取り消せません。</b><br>対象のイベント名と12桁の識別子を入力して送信します。資料を残す場合は先に保存してください。専用の操作履歴も削除されます。別の回、共通の操作履歴、問い合わせ、招待URLは残ります。操作履歴にはDiscord IDなどが含まれる場合があります。</div></div><footer><span>イベント受付Bot　/　運営マニュアル</span><a href="#home">目次へ戻る ↑</a><span>08　/　09</span></footer></section>
 <section id="help"><div class="line"><span>EVENT RECEPTION　/　チェックと復旧</span><span>運営者共通</span></div><div class="content"><h2>募集前の確認とトラブル対応</h2><p class="lead">担当者が交代するときも、次の項目を一緒に確認してください。</p>
 <div class="tool"><h3>募集開始前のチェックリスト</h3><div class="tags web"><small id="count" aria-live="polite">0 / 5</small><button id="reset">チェックを外す</button></div></div>
 <div class="tasks"><label><input type="checkbox"><span>一般メンバーの #ようこそ での投稿可否が意図どおりで、管理・未承認の部屋は見えない。</span></label><label><input type="checkbox"><span>イベント名・開催日時・締切・定員が募集ページと一致している。</span></label><label><input type="checkbox"><span>集合場所などの限定案内が、公開する概要に混ざっていない。</span></label><label><input type="checkbox"><span>全体運営と各回の担当者が決まり、#質問 と #申請管理 の確認担当がいる。</span></label><label><input type="checkbox"><span>招待先は #ようこそ で、URLの期限と使用回数が募集方法に合っている。</span></label></div>

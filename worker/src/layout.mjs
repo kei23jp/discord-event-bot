@@ -7,6 +7,9 @@ export const modes={
 }
 export const voice=mode=>mode==='voice'||mode==='staffVoice'
 export const staffOnly=mode=>mode==='staff'||mode==='staffVoice'
+export const isCategory=k=>k==='category'||k==='staffCategory'
+export const parentFor=(e,mode)=>e.split && staffOnly(mode)?e.staffCategory:e.category
+export const inside=(e,c)=>c.parent_id===e.category || !!(e.split && e.staffCategory && c.parent_id===e.staffCategory)
 export const eventRef=e=>e.layout && e.id?'m'+e.id:e.key
 export const operatorName='【Bot管理】全体運営'
 export const roleName=(e,team=false)=>e.operator
@@ -20,6 +23,11 @@ const base=[
 ]
 export function plan(e) {
   const extras=(e.extras||[]).map(([name,mode],i)=>['x'+i,name,mode])
+  if(e.split) return [
+    ['category','【一般】'+e.name+'・'+e.key,'chat'],
+    ['staffCategory','【運営】'+e.name+'・'+e.key,'staff'],
+    ...base,['review','申請管理','staff'],['audit','操作履歴','staff'],...extras
+  ]
   return [['category',e.name+'・'+e.key,'category'],...(e.layout?[...base,...extras]:base.slice(0,2))]
 }
 const reserved=new Set([...base.map(x=>x[1]),'ようこそ','イベント管理','申請管理','操作履歴','イベント運営・受付bot'])
@@ -57,7 +65,7 @@ export function staffInviteForm(e) {
   const slots=5-(e.team?.length||0)
   check(slots>0,'追加運営は合計5人までです。「運営メンバー」で担当者を変更できます。')
   return {type:9,data:{title:'このイベントの運営に招待',custom_id:'addStaff:'+eventRef(e)+':'+e.rev,components:[
-    label('招待するメンバー（あと'+slots+'人）','「'+e.name+'」の運営ロールを送信時に付与します。',{
+    label('招待するメンバー（あと'+slots+'人）','「'+e.name+'」の運営ロールを送信時に付与します。'+(e.split?'この回の申請・履歴を閲覧し、審査できます。':''),{
       type:5,custom_id:'team',min_values:1,max_values:slots,required:true,placeholder:'サーバー内のメンバーを選択'
     })
   ]}}
@@ -65,14 +73,14 @@ export function staffInviteForm(e) {
 export function teamForm(e,draft) {
   const users=e.pendingTeam??e.team
   return {type:9,data:{title:'このイベントの運営メンバー',custom_id:draft?'setTeam':'changeTeam:'+eventRef(e)+':'+e.rev,components:[
-    label('追加運営メンバー','この回だけの運営です。全体の申請管理権限は付きません。空欄で選択を解除します。',{
+    label('追加運営メンバー',e.split?'この回の申請内容・操作履歴を閲覧でき、承認・保留・却下・承認取消ができます。':'この回だけの運営です。全体の申請管理権限は付きません。空欄で選択を解除します。',{
       type:5,custom_id:'team',min_values:0,max_values:5,required:false,
       ...(users?.length?{default_values:users.map(id=>({id,type:'user'}))}:{})
     })
   ]}}
 }
 export function layoutText(e) {
-  return ['お知らせ・交流・質問・運営専用・一般VC・運営用VC',
+  return [e.split?'一般（承認後）　お知らせ・交流・質問・一般VC\n運営限定　運営・申請管理・操作履歴・運営用VC':'お知らせ・交流・質問・運営専用・一般VC・運営用VC',
     ...(e.extras||[]).map(([name,mode])=>name+'　'+modes[mode]),
     '追加運営　'+(e.team?.map(id=>'<@'+id+'>').join(' ')||'未選択（後から設定可）')].join('\n')
 }

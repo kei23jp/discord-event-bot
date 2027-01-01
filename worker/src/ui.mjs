@@ -130,12 +130,12 @@ export function immediate(i) {
     check(e.kind==='event' && eventRef({...e,id:i.message.id})===k && String(e.rev)===v)
     return modal('完全削除の確認 ・ '+e.key,'purge:'+k+':'+v,[
       ['confirm','対象イベント名を入力（取り消し不可）',70,'',true,false,
-        '専用チャンネルの全投稿・カテゴリ・専用ロール・募集・申請・管理カードを削除します。操作履歴は残ります。'],
+        '専用カテゴリーと全投稿・専用ロール・募集・申請・管理カードを削除します。共通の操作履歴は残ります。'],
       ['key','確認のため「'+e.key+'」を入力',12,'',true,false,'対象　'+e.name]])
   }
   if(op==='staff') return teamForm({...decode(i.message.embeds[0]),id:i.message.id},false)
   if(op==='apply') return modal('イベント参加申請','submit:'+k+':'+i.message.id,[
-    ['name','ツイプラ登録名またはXのID',80,'',true,false,'ハンドルネームまたはIDを入力してください。'+privacyWarning],['note','備考（任意）',500,'',false,true,'登録名と備考はDiscordの運営限定チャンネルに残ります。'+privacyWarning]])
+    ['name','ツイプラ登録名またはXのID',80,'',true,false,'ハンドルネームまたはIDを入力してください。'+privacyWarning],['note','備考（任意）',500,'',false,true,'登録名と備考はDiscordに残り、審査を担当する運営が確認します。'+privacyWarning]])
   if(op==='contact') return modal('運営へのお問い合わせ','send', [['text','訂正・削除の依頼やお問い合わせ',800,'',true,true,privacyWarning]])
   if(['new','edit','copy','fix'].includes(op)) {
     const e=op==='new'?{}:decode(i.message.embeds[0])
@@ -167,6 +167,7 @@ export function management(e) {
   if(e.phase==='deleting') controls.length=0
   if(['open','closed','archived','deleting'].includes(e.phase)) controls.push(b(e.phase==='deleting'?'完全削除を続ける':'完全削除','erase',4))
   const notes=[]
+  if(e.split && e.review && e.audit && e.phase!=='deleting') notes.push('この回の申請　<#'+e.review+'>　操作履歴　<#'+e.audit+'>')
   if(e.phase==='deleting') notes.push('**完全削除中**　中断した場合は「完全削除を続ける」で残りを削除してください。')
   if(e.trial) notes.push('**運営限定テスト** ・ 公開受付には掲載されません。')
   if(e.pendingTeam) notes.push('**運営ロールの変更が未完了です。**「運営メンバー」で対象を再確認してください。')
@@ -206,7 +207,7 @@ export function applicant(row) {
 export function welcome(policy) {
   return {flags:32768,components:[{type:10,content:'## イベント受付へようこそ\n参加したい回の「参加申請」にハンドルネームまたはXのIDを入力してください。本名・住所・連絡先などの個人情報は書かないでください。承認後に専用チャンネルが開きます。結果は「状況確認」で確認できます。'},
     {type:24,items:[{label:'申請情報の取り扱いについて',expanded:false,components:[
-      {type:10,content:'照合と権限管理のため、Discord ID、申告名・備考、日時、審査結果を運営限定の投稿に記録します。処理はCloudflare Workersを経由し、外部データベースには保存しません。辞退・終了だけでは消えません。訂正や削除は運営まで。'+(policy?'\n[プライバシーポリシー]('+policy+')':'')},
+      {type:10,content:'照合と権限管理のため、Discord ID、申告名・備考、日時、審査結果を運営限定の投稿に記録します。専用の申請管理がある回はその回の運営も閲覧できます。処理はCloudflare Workersを経由し、外部データベースには保存しません。辞退・終了だけでは消えません。訂正や削除は運営まで。'+(policy?'\n[プライバシーポリシー]('+policy+')':'')},
       ...rows(btn('お問い合わせ','contact'))]}]}]}
 }
-export const panel=id=>({content:'## イベント管理\n開催日時と概要を入力してプレビューを確認してください。申請は #申請管理 に届きます。\n<@&'+id+'> のメンバーは全イベントを管理できます。',components:rows(btn('イベントを追加','new:'+id,1),btn('未完了の処理を再試行','repair'))})
+export const panel=id=>({content:'## イベント管理\n開催日時と概要を入力してプレビューを確認してください。新しいイベントの申請は各回の【運営】カテゴリー内の #申請管理 に届きます。\n<@&'+id+'> のメンバーは全イベントを管理できます。',components:rows(btn('イベントを追加','new:'+id,1),btn('未完了の処理を再試行','repair'))})

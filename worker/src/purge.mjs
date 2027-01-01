@@ -1,5 +1,5 @@
 import {check} from './api.mjs'
-import {plan,voice,eventRef} from './layout.mjs'
+import {plan,voice,eventRef,isCategory,parentFor,inside} from './layout.mjs'
 
 async function remove(api,path,missing) {
   try {await api.request(path,'DELETE')}
@@ -24,16 +24,16 @@ export async function purge(s,e,actor) {
     ids.add(id)
     const c=s.channels.find(x=>x.id===id)
     if(!c) continue
-    if(k==='category') {
+    if(isCategory(k)) {
       check(c.type===4 && c.name.endsWith('・'+e.key),'専用カテゴリーの識別子を確認できません。')
     } else {
-      check(c.parent_id===e.category && c.type===(voice(mode)?2:0) &&
+      check(c.parent_id===parentFor(e,mode) && c.type===(voice(mode)?2:0) &&
         (voice(mode)||c.topic===s.marker+e.key+':'+k),'対象チャンネルの配置またはトピックが変更されています。')
       children.push(id)
     }
   }
   for(const c of s.channels) if(!ids.has(c.id)) {
-    check(c.parent_id!==e.category,'専用カテゴリーに管理外のチャンネルがあります。先に移動してください。')
+    check(!inside(e,c),'専用カテゴリーに管理外のチャンネルがあります。先に移動してください。')
     check(!c.permission_overwrites?.some(x=>dedicated.includes(x.id)),'専用ロールが別のチャンネルでも使われています。')
   }
   const channel=e.trial?s.manage:s.lobby
@@ -53,7 +53,9 @@ export async function purge(s,e,actor) {
   }
   if(published) await remove(a,entry,10008)
   for(const id of children) await remove(a,'/channels/'+id,10003)
-  if(s.channels.some(c=>c.id===e.category)) await remove(a,'/channels/'+e.category,10003)
+  for(const cat of [e.staffCategory,e.category]) {
+    if(cat && ids.has(cat) && s.channels.some(c=>c.id===cat)) await remove(a,'/channels/'+cat,10003)
+  }
   for(const id of dedicated) if(roles.some(r=>r.id===id)) await remove(a,'/guilds/'+a.gid+'/roles/'+id,10011)
 
   // Scan forwards from this event's creation. Save a cursor when the

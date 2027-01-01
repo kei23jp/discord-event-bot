@@ -101,7 +101,7 @@ async function setup() {
   const apply=(e,uid='400')=>run('submit:'+e.key+':'+e.entry,{admin:false,channel_id:s.lobby,uid,fields:input({name:'@abc_1',note:'非公開コメント'})})
   const judge=async(e,op,uid='400')=>{
     const a=(await s.requests(e)).find(a=>a.uid===uid)
-    return run([op,e.key,uid,a.rev].join(':'),{channel_id:s.review,source:a.id})
+    return run([op,e.key,uid,a.rev].join(':'),{channel_id:e.review??s.review,source:a.id})
   }
   return {api,s,run,manage,create,user,apply,judge}
 }
@@ -264,7 +264,7 @@ test('private information never in lobby, only one event granted, hold/cancel/st
   assert.equal(api.members.size,0)
   await assert.rejects(run('approve:'+e.key+':400:2',{admin:false}),/管理者/)
   await judge(e,'approve')
-  await assert.rejects(run('approve:'+e.key+':400:2',{channel_id:s.review,source:held.id}),/処理済み/)
+  await assert.rejects(run('approve:'+e.key+':400:2',{channel_id:e.review,source:held.id}),/処理済み/)
   assert.deepEqual([...api.members],['400:'+e.role])
   await judge(other,'reject')
   assert.match((await user(e,'status')).content,/承認済み/)
@@ -311,6 +311,7 @@ test('interrupted grants reconcile from Discord, archive in bounded batches',asy
   await manage('finish:'+e.key+':1')
   assert.equal(api.members.size,2)
   assert.ok(!api.ch.find(x=>x.id===e.chat).permission_overwrites.some(x=>x.id===e.role))
+  api.remaining=45 // A scheduled invocation has its own request budget.
   await sweep(api)
   assert.equal(api.members.size,0)
   assert.equal((await s.events())[0].phase,'archived')
@@ -419,10 +420,10 @@ test('role changes use exact card, and withdrawal succeeds after channel drift',
   const {api,s,create,apply,judge,run}=await setup()
   const e=await create()
   await apply(e)
-  const card=api.msg.find(m=>m.channel===s.review)
+  const card=api.msg.find(m=>m.channel===e.review)
   const action=card.components[0].components[0].custom_id
   assert.match(action,/^approve:m\d+:/)
-  await run(action,{channel_id:s.review,source:card.id})
+  await run(action,{channel_id:e.review,source:card.id})
   api.ch.find(c=>c.id===e.chat).permission_overwrites.push({id:'900'})
   await judge(e,'revoke')
   assert.equal(api.members.size,0)
@@ -439,6 +440,78 @@ test('no global 600-message ceiling; other channels and contact messages cannot 
   await judge(e,'approve')
   assert.match((await user(e,'status')).content,/承認済み/)
   assert.equal((await s.events()).length,1)
+})
+test('each team handles only its own cards, with separate staff rooms and history',async()=>{
+  const {api,s,run,create,apply,manage}=await setup()
+  const e=await create(), b=await create()
+  await run('install')
+  const room=k=>api.ch.find(c=>c.id===e[k])
+  for(const k of ['office','review','audit','opsVoice']) {
+    assert.equal(room(k).parent_id,e.staffCategory)
+    assert.ok(!room(k).permission_overwrites.some(x=>x.id===e.role))
+    if(k!=='opsVoice') assert.deepEqual(room(k).permission_overwrites,room('staffCategory').permission_overwrites)
+  }
+  for(const k of ['info','chat','questions','generalVoice']) assert.equal(room(k).parent_id,e.category)
+  assert.deepEqual(room('chat').permission_overwrites,room('category').permission_overwrites)
+  await apply(e);await apply(b)
+  const staff={uid:'701',admin:false,roles:[e.staffRole]}
+  const act=async(event,op,overrides={})=>{
+    const [a]=await s.requests(event)
+    return run([op,'m'+event.id,a.uid,a.rev].join(':'),{...staff,channel_id:event.review,source:a.id,...overrides})
+  }
+  assert.ok(!api.msg.some(m=>m.channel===s.review && api.card(m,'request')))
+  await assert.rejects(act(b,'approve'),/運営専用/)
+  await assert.rejects(act(e,'approve',{channel_id:b.review}),/運営専用/)
+  await assert.rejects(act(e,'approve',{channel_id:s.review}),/運営専用/)
+  await assert.rejects(act(e,'approve',{roles:[e.role]}),/運営専用/)
+  await assert.rejects(act(e,'approve',{source:(await s.requests(b))[0].id}))
+  await assert.rejects(manage('close:m'+e.id+':1',{...staff,source:e.id}),/全体運営/)
+  await act(e,'hold')
+  await act(e,'approve')
+  assert.deepEqual([...api.members],['400:'+e.role])
+  assert.ok(api.msg.some(m=>m.channel===e.audit && m.content.includes('承認済み')))
+  assert.ok(!api.msg.some(m=>m.channel===b.audit && m.content.includes(e.key)))
+  await act(e,'revoke')
+  assert.equal(api.members.size,0)
+  await act(b,'reject',{roles:[b.staffRole]})
+  assert.equal((await s.requests(b))[0].state,'rejected')
+  await manage('finish:m'+e.id+':1')
+  for(const k of ['review','audit','staffCategory']) assert.ok(!room(k).permission_overwrites.some(o=>o.id===e.staffRole))
+  await assert.rejects(act(e,'approve'),/運営専用/)
+})
+test('private records never go to a moved or exposed review room',async()=>{
+  const {api,create,apply,judge}=await setup()
+  const e=await create(), b=await create()
+  const c=api.ch.find(c=>c.id===e.review)
+  c.parent_id=b.staffCategory
+  await assert.rejects(apply(e),/権限/)
+  c.parent_id=e.staffCategory
+  c.permission_overwrites.push({type:0,id:e.role,allow:'1024',deny:'0'})
+  await assert.rejects(apply(e),/権限/)
+  assert.ok(!api.msg.some(m=>m.channel===c.id))
+  c.permission_overwrites.pop()
+  await apply(e)
+  c.topic='changed'
+  await assert.rejects(judge(e,'approve'),/トピック/)
+  assert.equal(api.members.size,0)
+})
+test('existing single-category events stay private to global reviewers alongside new events',async()=>{
+  const {api,s,apply,judge,run,create}=await setup()
+  const old={...details(data),key:'ab1234567890',layout:2,operator:s.operator,phase:'building',rev:1,count:0,team:[],extras:[]}
+  await s.save(old)
+  api.remaining=45
+  assert.equal(await s.build(old),true)
+  await apply(old)
+  const newer=await create()
+  await run('install')
+  const [record]=await s.requests(old)
+  assert.equal(api.msg.find(m=>m.id===record.id).channel,s.review)
+  for(const role of [old.staffRole,newer.staffRole]) {
+    await assert.rejects(run('approve:m'+old.id+':400:1',{admin:false,roles:[role],channel_id:s.review,source:record.id}),/全体運営/)
+  }
+  await judge(old,'approve')
+  assert.ok(api.members.has('400:'+old.role))
+  assert.equal((await s.requests(newer)).length,0)
 })
 test('legacy cards and original role name still work',async()=>{
   const {api,s,apply,judge,run}=await setup()
@@ -506,7 +579,8 @@ test('full layout continues across free-tier request budgets and handles staff e
   const e=await s.event(ref)
   assert.equal(e.phase,'open')
   assert.equal(api.roles.length,3)
-  assert.equal(api.ch.filter(c=>c.parent_id===e.category).length,14)
+  assert.equal(api.ch.filter(c=>c.parent_id===e.category).length,4)
+  assert.equal(api.ch.filter(c=>c.parent_id===e.staffCategory).length,12)
   assert.equal(api.members.size,5)
   await manage('changeTeam:'+ref+':1',{source:e.id,fields:[{component:{custom_id:'team',values:[]}}]})
   assert.equal(api.members.size,0)
@@ -519,9 +593,9 @@ test('new public entry and judge references round-trip with a real optional note
   const entry=api.msg.find(m=>m.id===e.entry)
   const r=immediate({type:3,application_id:api.bot,member:{permissions:'0'},message:entry,data:entry.components[0].components[0]})
   await run(r.data.custom_id,{admin:false,channel_id:s.lobby,uid:'501',fields:input({name:'test',note:'確認用'})})
-  const m=api.msg.find(m=>m.channel===s.review)
+  const m=api.msg.find(m=>m.channel===e.review)
   assert.ok(m.embeds[0].fields.some(f=>f.value==='確認用'))
-  const judge=()=>run(m.components[0].components[0].custom_id,{channel_id:s.review,source:m.id})
+  const judge=()=>run(m.components[0].components[0].custom_id,{channel_id:e.review,source:m.id})
   await judge()
   assert.equal(api.members.size,1)
   api.interrupt=true
@@ -567,9 +641,9 @@ test('global operators use the signed panel, all event channels and review actio
   assert.throws(()=>immediate(i),/全体運営/)
   await apply(e)
   const [a]=await s.requests(e)
-  const j={channel_id:s.review,source:a.id}
+  const j={channel_id:e.review,source:a.id}
   const action='approve:m'+e.id+':400:1'
-  for(const roles of [[e.staffRole],[e.role],[]]) await assert.rejects(run(action,{...j,admin:false,roles}),/全体運営/)
+  for(const roles of [[e.role],[]]) await assert.rejects(run(action,{...j,admin:false,roles}),/全体運営/)
   await run(action,delegated(s,j))
   assert.ok(api.members.has('400:'+e.role))
   await manage('save:m'+e.id+':1',delegated(s,{fields:input({...data,name:'春の回'})}))
@@ -594,7 +668,7 @@ test('setup migrates old ACLs and existing roles in place, including already cle
   }
   delete e.operator
   await s.save(e)
-  await s.save({...e,id:undefined,phase:'archived',key:'000000000001',category:'7000',role:'7001',staffRole:'7002',chat:'7003',info:'7004',
+  await s.save({...e,id:undefined,phase:'archived',split:false,key:'000000000001',category:'7000',role:'7001',staffRole:'7002',chat:'7003',info:'7004',
     office:'7005',questions:'7006',generalVoice:'7007',opsVoice:'7008'})
   api.roles.push({id:'999',name:'【Bot管理】全体運営',permissions:'0'})
   await assert.rejects(run('install'),/同名/)
@@ -646,9 +720,9 @@ test('permanent deletion requires typed event name, key, original card, current 
   api.ch.push({id:'999',permission_overwrites:[{id:e.role}]})
   await assert.rejects(manage(deletion(e),removal(e)),/別のチャンネル/)
   api.ch.pop()
-  assert.equal(api.ch.length,19)
+  assert.equal(api.ch.length,25)
   await manage(deletion(e),delegated(s,removal(e)))
-  assert.equal(api.ch.length,12)
+  assert.equal(api.ch.length,15)
   assert.equal(api.roles.length,3)
   assert.equal((await s.events())[0].id,other.id)
   assert.equal((await s.requests(other)).length,1)

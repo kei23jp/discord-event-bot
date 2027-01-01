@@ -12,7 +12,7 @@ const occupied=list=>list.filter(active).length
 const full=(e,list)=>e.capacity && occupied(list)>=e.capacity
 const outdated='この操作は処理済みか、内容が変更されています。最新のカードから操作してください。'
 async function saveRequest(s,e,a) {
-  const r=await s.api.post(s.review,review(e,a),a.id)
+  const r=await s.api.post(s.privateRoom(e,'review'),review(e,a),a.id)
   a.id=r.id
 }
 async function changeRole(s,e,a,manual=false) {
@@ -87,7 +87,7 @@ async function archive(s,e,list) {
     await s.save(e)
   }
   for(const a of list.filter(active).slice(0,4)) {
-    if(s.api.remaining<6) break
+    if(s.api.remaining<(e.split?8:6)) break
     a.actor=e.archiver
     a.rev++
     a.updated=now()
@@ -158,7 +158,7 @@ export async function operate(api,j) {
   const [op,k,v,version]=j.action.split(':')
   const user=['submit','status','cancel','withdraw','send'].includes(op)
   if(op==='setup'||op==='install') check(j.admin,'初期設定はサーバー管理者専用です。')
-  if(op==='setup') return reply('公開受付の #ようこそ と、運営用の #イベント管理・#申請管理・#操作履歴 を設定します。#ようこそ は新規作成時のみ一般向けに読み取り専用とし、既存の設定は維持します。Botの管理操作はサーバー管理者・【Bot管理】全体運営のみ使えます。全体運営ロールを作成または再利用し、既存イベントの権限と管理カードも更新します。',rows(btn('公開受付を作成・再確認','install',1)))
+  if(op==='setup') return reply('公開受付の #ようこそ と、運営用の #イベント管理・#申請管理・#操作履歴 を設定します。#ようこそ は新規作成時のみ一般向けに読み取り専用とし、既存の設定は維持します。イベント管理はサーバー管理者と【Bot管理】全体運営が行います。新しい回の申請は担当運営も審査できます。全体運営ロールを作成または再利用し、既存イベントの権限と管理カードも更新します。',rows(btn('公開受付を作成・再確認','install',1)))
   const s=new Space(api)
   if(op==='install') {
     await s.load(true,true)
@@ -168,9 +168,9 @@ export async function operate(api,j) {
   }
   check(await s.load(false,!!j.admin),'管理者が /setup を実行してください。')
   const manager=j.admin || (s.operator && j.roles?.includes(s.operator))
-  check(user||manager,'サーバー管理者または全体運営専用です。')
   const judge=['approve','hold','reject','revoke','confirm'].includes(op)
-  if(!user || op==='send') check(j.channel_id===(user?s.lobby:judge?s.review:s.manage))
+  check(user||manager||judge,'サーバー管理者または全体運営専用です。')
+  if(!judge && (!user || op==='send')) check(j.channel_id===(user?s.lobby:s.manage))
   const f=j.fields?fields(j):{}
   if(op==='send') {
     check(f.text && f.text.length<=800)
@@ -192,18 +192,19 @@ export async function operate(api,j) {
   if(op==='draft') {
     const d=details(f)
     check(d.date>now(),'未来の開催日時を入力してください。')
-    return preview({...d,layout:2,operator:s.operator,team:[],extras:[]})
+    return preview({...d,layout:2,split:true,operator:s.operator,team:[],extras:[]})
   }
   if(op==='repair') return maintenance(s,await s.events())
   if(op==='create'||op==='trial') {
     const draft=decode(j.embeds[0])
     check(draft.kind==='draft' && j.source)
+    check(draft.split,'運営の申請権限が変更されました。「イベントを追加」からプレビューを作り直してください。')
     const d=details({...draft,date:fmt(draft.date)})
     check(d.date>now(),'未来の開催日時を入力してください。')
     const found=await s.events({after:j.source,match:x=>x.preview===j.source,first:true})
     check(!found.length,'このプレビューは作成済みです。')
     const e={...d,key:crypto.randomUUID().replaceAll('-','').slice(0,12),owner:j.uid,preview:j.source,
-      layout:2,operator:s.operator,extras:extrasFor(draft.extras||[]),team:teamFor(draft.team||[]),
+      layout:2,split:true,operator:s.operator,extras:extrasFor(draft.extras||[]),team:teamFor(draft.team||[]),
       trial:op==='trial',phase:'building',rev:1,count:0,capacity:0,deadline:0,reminder:false}
     await s.save(e)
     if(!await s.build(e)) return reply('準備中です。作成済みの項目は保持しています。管理カードの「再試行」で続けられます。')
@@ -212,13 +213,21 @@ export async function operate(api,j) {
   }
   const e=await s.event(k)
   check(e,'イベントの管理記録が見つかりません。')
+  if(e.split && (judge || op==='submit')) s.privateRoom(e,'audit')
+  if(judge) {
+    const assigned=e.split && ['open','closed'].includes(e.phase) && e.staffRole &&
+      j.roles?.includes(e.staffRole) && j.channel_id===e.review
+    check(manager||assigned,'サーバー管理者・全体運営・この回の運営専用です。')
+    check(j.channel_id===s.privateRoom(e,'review'),'このイベントの申請管理から操作してください。')
+    if(!manager) await s.role(e,true)
+  }
   if(user) check(e.trial ? manager && j.channel_id===s.manage : j.channel_id===s.lobby)
   if(e.trial) check(!['issue','guide'].includes(op),'運営限定テストでは招待を発行できません。')
   if(op==='purge') {
     check(j.source===e.id && String(e.rev)===v && ['open','closed','archived','deleting'].includes(e.phase),outdated)
     check(f.confirm===e.name && f.key===e.key,'イベント名または確認用の識別子が一致しません。削除は実行していません。')
     const done=await purge(s,e,j.uid)
-    return reply(done?'イベントを完全削除しました。操作履歴は残ります。':'削除を分割しています。管理カードの「完全削除を続ける」を押してください。')
+    return reply(done?'イベントを完全削除しました。共通の操作履歴は残ります。':'削除を分割しています。管理カードの「完全削除を続ける」を押してください。')
   }
   check(e.phase!=='deleting','完全削除の処理中です。')
   if(op==='retry') {check(j.source===e.id);return maintenance(s,[e])}
@@ -254,7 +263,7 @@ export async function operate(api,j) {
   }
   let list=[],a
   if(judge) {
-    const r=await api.one(s.review,j.source,'request')
+    const r=await api.one(j.channel_id,j.source,'request')
     check(r.key===e.key && r.uid===v && String(r.rev)===version,outdated)
     a=applicant(r)
     if(op==='approve' && e.capacity) list=await s.requests(e)

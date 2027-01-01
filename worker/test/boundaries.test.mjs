@@ -140,7 +140,7 @@ function fixture(t) {
     const apply=(e,f={name:'参加者'})=>user('submit:'+ref(e)+':'+e.entry,{source:e.entry,fields:fields(f)})
     const message=id=>db.messages.find(m=>m.id===id)
     const requests=async e=>{s.api=api();return s.requests(e)}
-    const judge=(e,m,action='approve',extra={})=>run([action,ref(e),m.uid,m.rev].join(':'),{source:m.id,channel_id:s.review,...extra})
+    const judge=(e,m,action='approve',extra={})=>run([action,ref(e),m.uid,m.rev].join(':'),{source:m.id,channel_id:e.review,...extra})
     return {id,db,s,api,run,manage,user,event,apply,requests,judge,message}
   }
   async function sender() {
@@ -299,7 +299,7 @@ test('local event staff or an unrelated operator cannot operate on the whole gui
     const opts={admin:false,roles,uid:staff,source:x.id}
     await unchanged(a,()=>a.run('install',opts))
     await unchanged(a,()=>a.manage('draft',{...opts,fields:fields(data)}))
-    await unchanged(a,()=>a.judge(x,m,'approve',{admin:false,roles,uid:staff}))
+    if(!roles.includes(x.staffRole)) await unchanged(a,()=>a.judge(x,m,'approve',{admin:false,roles,uid:staff}))
     for(const op of ['save','limits','issue','finish','addStaff','purge']) {
       await unchanged(a,()=>a.manage(action(op,x),{...opts,fields:fields({...data,cap:'1',reminder:'なし',team:[staff],key:x.key,confirm:x.name})}))
     }
