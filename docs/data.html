@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>データの取り扱い｜イベント受付Bot</title>
+<meta name="description" content="参加申請に何を入力するか、Botが一時的に使う情報とDiscordに残る記録、訂正・削除の依頼方法を説明します。">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+<style>
+.flow {list-style:none;padding:0;counter-reset:step}
+.flow li {position:relative;padding:1em 1em 1em 4em;background:#f4f5ff;border-radius:14px;counter-increment:step}
+.flow li::before {content:counter(step);position:absolute;top:1.1em;left:1em;background:#4544c7;color:white;font-weight:bold;border-radius:50%;width:2em;text-align:center;line-height:2}
+.flow strong {display:block;color:#3735a3}
+.flow p {margin:.25em 0 0}
+@media(max-width:520px){body{padding:0 12px}header{flex-wrap:wrap}main{padding:18px}.flow li{padding-left:3.3em}.flow li::before{left:.65em}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="./"><img src="icon.png" width="40" height="40" alt="">イベント受付Bot</a><a href="guide.html">運営マニュアル</a></header>
+<main>
+<p class="date">参加者・主催者向け　／　2027年1月1日</p>
+<h1>データの取り扱い</h1>
+<p>イベント受付Botは、<strong>申請内容を保存する専用データベースを持ちません。</strong> Botが処理のために使う情報は一時的なものです。申請内容や審査結果は、Discordサーバー内の運営用チャンネルに記録されます。</p>
+<aside>
+<h2>本名や連絡先は不要です</h2>
+<p>参加申請には、主催者が名簿と照合できる<strong>ツイプラの登録名（ハンドルネーム）またはXのID</strong>を入力してください。備考は空欄でも申請できます。</p>
+<p>フォームにも注意書きがあります。備考や問い合わせを含め、<strong>本名・住所・電話番号・メールアドレスなどの個人情報のやり取りには使わないでください。</strong> 主催者も、こうした情報の入力を求めないでください。</p>
+</aside>
+<h2>申請すると、情報はどこに残りますか？</h2>
+<ol class="flow">
+<li><strong>申請を受け取る</strong><p>「参加申請」を送信すると、DiscordからBotに入力内容、DiscordユーザーID、対象イベントを特定する情報などが届きます。Botは申請の照合や参加権限の設定に使います。</p></li>
+<li><strong>Botは処理中だけ一時的に使う</strong><p>Botは順番待ちや再試行を含め、必要な間だけ情報をメモリに置きます。処理が終わると、申請内容や操作ごとのユーザーIDをBotの実行環境に保持しません。申請内容をBotのログや外部ストレージにも書き込みません。</p></li>
+<li><strong>Discordには運営用の記録が残る</strong><p>登録名またはXのID、備考、DiscordユーザーID、日時、審査結果などは、Discordの「#申請管理」などに残ります。サーバー管理者、全体運営、個別に閲覧を許可された担当者が確認できます。後で承認や状況確認を行う際は、Botが必要な記録をDiscordからその都度読み取ります。</p></li>
+</ol>
+<p>ハンドルネームやIDから本人が分かることもあります。参加申請の内容は「#ようこそ」には掲載されません。主催者がイベント作成時に入力する「公開する概要」は、受付チャンネルを閲覧できる人に表示されます。</p>
+<h2>訂正・削除したいとき</h2>
+<p>参加を辞退したりイベントが終了したりしても、Discord上の記録は自動では消えません。<strong>「#ようこそ」→「申請情報の取り扱いについて」→「お問い合わせ」</strong>から、対象イベントと希望する対応を主催者にお知らせください。</p>
+<p>この説明はkei23jpが提供するイベント受付Botが対象です。Discordや実行基盤の事業者が扱う通信情報、問い合わせ方法の詳細は<a href="privacy.html">プライバシーポリシー</a>をご覧ください。</p>
+</main>
+<footer><nav><a href="./">ホーム</a><a href="guide.html">運営マニュアル</a><a href="privacy.html#contact">お問い合わせ</a><a href="https://github.com/kei23jp/discord-event-bot">GitHub ↗</a></nav>提供者　kei23jp</footer>
+</body>
+</html>
